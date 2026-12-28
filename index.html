@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>کابینت | مدیریت برش MDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="صفحه اصلی">
+      <span class="brand-mark">ک</span>
+      <span><strong>کابینت</strong><small>مدیریت قطعات MDF</small></span>
+    </a>
+    <div class="topbar-note"><span class="status-dot"></span> اطلاعات روی همین دستگاه ذخیره می‌شود</div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <span class="eyebrow">ابزار ساده کارگاه</span>
+        <h1>فهرست قطعات MDF</h1>
+        <p>ابعاد قطعات را ثبت کن، فهرست را مدیریت کن و هر زمان لازم بود خروجی بگیر.</p>
+      </div>
+      <div class="intro-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M12 17.5 32 7l20 10.5v29L32 57 12 46.5v-29Z" stroke="currentColor" stroke-width="2.5"/><path d="m12.5 18 19.5 11 19.5-11M32 29v27M22 12.5l20 11" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M21 34h7m-7 6h7m8-6h7m-7 6h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="خلاصه فهرست">
+      <article class="stat-card"><span class="stat-icon">▤</span><div><small>تعداد ردیف‌ها</small><strong id="row-count">۰</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">▦</span><div><small>تعداد کل قطعات</small><strong id="piece-count">۰</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">↔</span><div><small>واحد اندازه‌گیری</small><strong>میلی‌متر</strong></div></article>
+    </section>
+
+    <section class="panel form-panel">
+      <div class="panel-heading">
+        <div><span class="section-kicker">ثبت اطلاعات</span><h2 id="form-title">افزودن قطعه جدید</h2></div>
+        <span class="step-number">۰۱</span>
+      </div>
+      <form id="part-form" novalidate>
+        <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          <label class="field field-name"><span>نام یا کد قطعه <i>اختیاری</i></span><input id="part-name" type="text" maxlength="80" placeholder="مثلاً: بدنه کابینت زیر سینک"></label>
+          <label class="field"><span>طول <b>mm</b></span><input id="part-length" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مثلاً ۷۲۰" required></label>
+          <label class="field"><span>عرض <b>mm</b></span><input id="part-width" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مثلاً ۵۶۰" required></label>
+          <label class="field"><span>ضخامت <b>mm</b></span><input id="part-thickness" type="number" min="1" max="1000" step="1" inputmode="numeric" value="16" required></label>
+          <label class="field"><span>تعداد</span><input id="part-quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="1" required></label>
+        </div>
+        <div class="form-footer">
+          <p class="form-hint" id="form-hint">ابعاد را بر حسب میلی‌متر وارد کن.</p>
+          <div class="form-actions"><button class="btn btn-ghost hidden" id="cancel-edit" type="button">انصراف</button><button class="btn btn-primary" id="submit-btn" type="submit"><span>＋</span> افزودن به فهرست</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="list-heading">
+        <div class="panel-heading compact"><div><span class="section-kicker">قطعات ثبت‌شده</span><h2>فهرست قطعات</h2></div><span class="step-number">۰۲</span></div>
+        <div class="toolbar">
+          <button class="btn btn-outline" id="export-btn" type="button">↓ <span>دریافت JSON</span></button>
+          <button class="btn btn-outline" id="import-btn" type="button">↑ <span>بارگذاری JSON</span></button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden>
+          <button class="btn btn-danger-soft" id="clear-btn" type="button">پاک کردن فهرست</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="number-col">ردیف</th><th>نام / کد قطعه</th><th>طول</th><th>عرض</th><th>ضخامت</th><th>تعداد</th><th>عملیات</th></tr></thead>
+          <tbody id="parts-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state"><div class="empty-illustration">▤</div><strong>هنوز قطعه‌ای ثبت نشده است</strong><p>از فرم بالا اولین قطعه را به فهرست اضافه کن.</p></div>
+      </div>
+      <div class="list-footer"><span id="list-summary">۰ قطعه ثبت شده</span><span>ذخیره‌سازی خودکار فعال است</span></div>
+    </section>
+    <footer>کابینت <span>·</span> ابزار مدیریت قطعات MDF</footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <div class="dialog-mark">!</div><h3 id="dialog-title">تأیید عملیات</h3><p id="dialog-message">آیا از انجام این عملیات مطمئن هستی؟</p>
+    <div class="dialog-actions"><button class="btn btn-ghost" id="dialog-cancel" type="button">انصراف</button><button class="btn btn-danger" id="dialog-confirm" type="button">تأیید</button></div>
+  </dialog>
+</body>
+</html>
