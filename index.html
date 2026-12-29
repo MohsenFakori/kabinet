@@ -99,6 +99,33 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="edit-dialog" class="edit-dialog">
+    <form id="edit-form" novalidate>
+      <div class="edit-dialog-head">
+        <div><span class="section-kicker">مدیریت قطعه</span><h2>ویرایش قطعه</h2><p>مشخصات و وضعیت هر چهار لبه را تغییر بده.</p></div>
+        <button class="edit-close" id="edit-close" type="button" aria-label="بستن پنجره">×</button>
+      </div>
+      <div class="edit-fields">
+        <label class="field"><span>یونیت <i>اختیاری</i></span><input id="edit-unit" type="text" maxlength="80"></label>
+        <label class="field"><span>ضخامت <b>cm</b></span><input id="edit-thickness" type="number" min="0.1" max="100" step="0.1" required></label>
+        <label class="field"><span>طول <b>cm</b></span><input id="edit-length" type="number" min="0.1" max="10000" step="0.1" required></label>
+        <label class="field"><span>عرض <b>cm</b></span><input id="edit-width" type="number" min="0.1" max="10000" step="0.1" required></label>
+        <label class="field"><span>تعداد</span><input id="edit-quantity" type="number" min="1" max="100000" step="1" required></label>
+      </div>
+      <section class="edge-schematic-section">
+        <div class="edges-heading"><div><strong>وضعیت پرداخت لبه‌ها</strong><small>برای تغییر وضعیت، روی هر ضلع کلیک کن.</small></div><span class="edge-mode" id="edit-edge-summary">——</span></div>
+        <div class="edge-schematic" aria-label="شماتیک چهار لبه قطعه">
+          <button type="button" class="schematic-edge edge-top" data-edge="length1" aria-label="لبه طول اول">—</button>
+          <button type="button" class="schematic-edge edge-right" data-edge="width1" aria-label="لبه عرض اول">—</button>
+          <button type="button" class="schematic-edge edge-bottom" data-edge="length2" aria-label="لبه طول دوم">—</button>
+          <button type="button" class="schematic-edge edge-left" data-edge="width2" aria-label="لبه عرض دوم">—</button>
+          <div class="schematic-board"><span>قطعه MDF</span><small id="schematic-dimensions">— × — cm</small></div>
+        </div>
+        <div class="edge-legend"><span><i class="legend-band"></i>N نوار</span><span><i class="legend-bevel"></i>F فارسی</span><span><i class="legend-none"></i>— بدون عملیات</span></div>
+      </section>
+      <div class="edit-dialog-actions"><button class="btn btn-ghost" id="edit-cancel" type="button">انصراف</button><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></div>
+    </form>
+  </dialog>
   <dialog id="confirm-dialog" class="confirm-dialog">
     <div class="dialog-mark">!</div><h3 id="dialog-title">تأیید عملیات</h3><p id="dialog-message">آیا از انجام این عملیات مطمئن هستی؟</p>
     <div class="dialog-actions"><button class="btn btn-ghost" id="dialog-cancel" type="button">انصراف</button><button class="btn btn-danger" id="dialog-confirm" type="button">تأیید</button></div>
