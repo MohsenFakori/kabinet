@@ -145,7 +145,6 @@
       del.setAttribute("aria-label", "حذف " + (part.unit || part.name || "قطعه " + (index + 1)));
       del.addEventListener("click", () => confirmAction("حذف قطعه", "این قطعه از فهرست حذف شود؟", async () => {
         await storeTransaction("readwrite", store => store.delete(part.id));
-        if ($("edit-id").value === part.id) resetForm();
         await loadParts(); notify("قطعه حذف شد.");
       }));
       wrap.append(edit, del); actions.appendChild(wrap); tr.appendChild(actions); tbody.appendChild(tr);
@@ -190,21 +189,68 @@
     } catch (error) { notify(error.message || "خطا در ثبت اطلاعات."); }
   });
 
+  let editingPartId = null;
+  let editingEdges = defaultEdges();
+  const edgeSymbols = { none: "—", band: "N", bevel: "F" };
+  const edgeNames = { none: "بدون عملیات", band: "نوار", bevel: "فارسی" };
+  function renderEditSchematic() {
+    document.querySelectorAll(".schematic-edge").forEach(button => {
+      const key = button.dataset.edge;
+      const state = editingEdges[key] || "none";
+      button.textContent = edgeSymbols[state];
+      button.className = "schematic-edge edge-" + state + " " + button.className.split(" ").filter(c => ["edge-top","edge-right","edge-bottom","edge-left"].includes(c)).join(" ");
+      button.title = edgeNames[state];
+      button.setAttribute("aria-label", button.getAttribute("aria-label").split("؛")[0] + "؛ " + edgeNames[state] + "؛ برای تغییر کلیک کن");
+    });
+    $("edit-edge-summary").textContent = "طول " + pairCodeFromEdges(editingEdges.length1, editingEdges.length2) + " · عرض " + pairCodeFromEdges(editingEdges.width1, editingEdges.width2);
+    $("schematic-dimensions").textContent = $("edit-length").value + " × " + $("edit-width").value + " cm";
+  }
   function startEdit(id) {
     const part = parts.find(p => p.id === id);
     if (!part) return;
-    $("edit-id").value = part.id;
-    $("part-unit").value = part.unit || part.name || "";
-    ["length","width","thickness","quantity"].forEach(key => $("part-" + key).value = part[key]);
-    writeEdges(part.edges || defaultEdges());
-    $("form-title").textContent = "ویرایش قطعه";
-    $("submit-btn").innerHTML = "<span>✓</span> ذخیره تغییرات";
-    $("cancel-edit").classList.remove("hidden");
-    $("form-hint").textContent = "در حال ویرایش اطلاعات قطعه انتخاب‌شده هستی.";
-    $("part-length").focus();
-    $("part-length").select();
-    $("part-form").scrollIntoView({behavior:"smooth",block:"center"});
+    editingPartId = part.id;
+    $("edit-unit").value = part.unit || part.name || "";
+    ["length","width","thickness","quantity"].forEach(key => $("edit-" + key).value = part[key]);
+    editingEdges = { ...defaultEdges(), ...(part.edges || {}) };
+    renderEditSchematic();
+    $("edit-dialog").showModal();
+    $("edit-length").focus();
+    $("edit-length").select();
   }
+  document.querySelectorAll(".schematic-edge").forEach(button => button.addEventListener("click", () => {
+    const key = button.dataset.edge;
+    const states = ["none", "band", "bevel"];
+    editingEdges[key] = states[(states.indexOf(editingEdges[key]) + 1) % states.length];
+    renderEditSchematic();
+  }));
+  ["edit-length","edit-width"].forEach(id => $(id).addEventListener("input", renderEditSchematic));
+  $("edit-close").addEventListener("click", () => $("edit-dialog").close());
+  $("edit-cancel").addEventListener("click", () => $("edit-dialog").close());
+  $("edit-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+      if (!editingPartId) return;
+      const data = {};
+      for (const key of ["length","width","thickness"]) {
+        const raw = $("edit-" + key).value.trim(), value = Number(raw);
+        const max = key === "thickness" ? 100 : 10000;
+        if (!raw || !Number.isFinite(value) || value < 0.1 || value > max || Math.abs(value * 10 - Math.round(value * 10)) > 1e-8) throw new Error("مقدار «" + ({length:"طول",width:"عرض",thickness:"ضخامت"}[key]) + "» باید عددی مثبت با حداکثر یک رقم اعشار باشد.");
+        data[key] = Math.round(value * 10) / 10;
+      }
+      const quantity = Number($("edit-quantity").value.trim());
+      if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000) throw new Error("تعداد باید یک عدد صحیح مثبت باشد.");
+      data.quantity = quantity;
+      data.unit = $("edit-unit").value.trim();
+      data.edges = { ...editingEdges };
+      const previous = parts.find(p => p.id === editingPartId);
+      if (!previous) throw new Error("قطعه موردنظر پیدا نشد.");
+      await storeTransaction("readwrite", store => store.put({ ...previous, ...data, updatedAt: Date.now() }));
+      $("edit-dialog").close();
+      editingPartId = null;
+      await loadParts();
+      notify("تغییرات قطعه ذخیره شد.");
+    } catch (error) { notify(error.message || "ذخیره تغییرات انجام نشد."); }
+  });
 
   function resetForm(preserveUnit = false, preserveMeasurements = false) {
     const savedUnit = preserveUnit ? $("part-unit").value : "";
