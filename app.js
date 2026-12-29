@@ -336,7 +336,26 @@
     return dimension;
   }
 
-  function preparePrintReport() {
+  function formatPrintDate(value) {
+    if (!value) return "";
+    const [year, month, day] = value.split("-");
+    return year + "/" + month + "/" + day;
+  }
+
+  function addPrintInfoRow(container, label, value) {
+    const row = document.createElement("div");
+    row.className = "print-info-row";
+    const key = document.createElement("span");
+    key.className = "print-info-label";
+    key.textContent = label;
+    const content = document.createElement("span");
+    content.className = "print-info-value";
+    content.textContent = value || "—";
+    row.append(key, content);
+    container.appendChild(row);
+  }
+
+  function preparePrintReport(details) {
     if (!parts.length) {
       notify("فهرست خالی است و چیزی برای چاپ وجود ندارد.");
       return false;
@@ -350,11 +369,29 @@
     heading.textContent = "فهرست قطعات MDF";
     report.appendChild(heading);
 
-    parts.forEach(part => {
+    const header = document.createElement("section");
+    header.className = "print-header";
+    header.dir = "rtl";
+    addPrintInfoRow(header, "کارفرما", details.client);
+    addPrintInfoRow(header, "سفارش‌دهنده", details.customer);
+    addPrintInfoRow(header, "متریال", details.material);
+    addPrintInfoRow(header, "رنگ", details.color);
+    addPrintInfoRow(header, "تاریخ", formatPrintDate(details.date));
+    report.appendChild(header);
+
+    const list = document.createElement("section");
+    list.className = "print-parts-grid";
+    list.setAttribute("aria-label", "قطعات سفارش");
+
+    parts.forEach((part, index) => {
       const edges = { ...defaultEdges(), ...(part.edges || {}) };
       const item = document.createElement("article");
       item.className = "print-item";
       item.dir = "ltr";
+
+      const number = document.createElement("span");
+      number.className = "print-index";
+      number.textContent = String(index + 1) + ".";
 
       const line = document.createElement("div");
       line.className = "print-line";
@@ -366,15 +403,46 @@
         Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
       );
 
-      item.appendChild(line);
-      report.appendChild(item);
+      item.append(number, line);
+      list.appendChild(item);
     });
-
+    report.appendChild(list);
     return true;
   }
 
+  function localDateValue() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
   $("print-btn").addEventListener("click", () => {
-    if (!preparePrintReport()) return;
+    if (!parts.length) {
+      notify("فهرست خالی است و چیزی برای چاپ وجود ندارد.");
+      return;
+    }
+    $("print-date").value = localDateValue();
+    $("print-details-dialog").showModal();
+    $("print-client").focus();
+  });
+
+  $("print-details-close").addEventListener("click", () => $("print-details-dialog").close());
+  $("print-details-cancel").addEventListener("click", () => $("print-details-dialog").close());
+  $("print-details-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const details = {
+      client: $("print-client").value.trim(),
+      customer: $("print-customer").value.trim(),
+      material: $("print-material").value.trim(),
+      color: $("print-color").value.trim(),
+      date: $("print-date").value
+    };
+    if (!details.date) {
+      notify("لطفاً تاریخ را وارد کن.");
+      $("print-date").focus();
+      return;
+    }
+    if (!preparePrintReport(details)) return;
+    $("print-details-dialog").close();
     window.print();
   });
 
