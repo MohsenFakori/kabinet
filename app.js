@@ -303,6 +303,81 @@
     });
   });
 
+  function printNumber(value) {
+    return String(Number(value));
+  }
+
+  function buildPrintDimension(value, firstEdge, secondEdge) {
+    const dimension = document.createElement("span");
+    dimension.className = "print-dimension";
+
+    const number = document.createElement("span");
+    number.className = "print-number";
+    number.textContent = printNumber(value);
+    dimension.appendChild(number);
+
+    const hasBand = firstEdge === "band" || secondEdge === "band";
+    const hasBevel = firstEdge === "bevel" || secondEdge === "bevel";
+    if (hasBand || hasBevel) {
+      const marks = document.createElement("span");
+      marks.className = "print-marks";
+
+      const line = document.createElement("span");
+      line.className = hasBand ? "print-band-line" : "print-mark-placeholder";
+      marks.appendChild(line);
+
+      const bevel = document.createElement("span");
+      bevel.className = hasBevel ? "print-bevel-mark" : "print-mark-placeholder";
+      if (hasBevel) bevel.textContent = "F";
+      marks.appendChild(bevel);
+
+      dimension.appendChild(marks);
+    }
+    return dimension;
+  }
+
+  function preparePrintReport() {
+    if (!parts.length) {
+      notify("فهرست خالی است و چیزی برای چاپ وجود ندارد.");
+      return false;
+    }
+
+    const report = $("print-report");
+    report.replaceChildren();
+
+    const heading = document.createElement("h1");
+    heading.className = "print-title";
+    heading.textContent = "فهرست قطعات MDF";
+    report.appendChild(heading);
+
+    parts.forEach(part => {
+      const edges = { ...defaultEdges(), ...(part.edges || {}) };
+      const item = document.createElement("article");
+      item.className = "print-item";
+      item.dir = "ltr";
+
+      const line = document.createElement("div");
+      line.className = "print-line";
+      line.append(
+        buildPrintDimension(part.length, edges.length1, edges.length2),
+        Object.assign(document.createElement("span"), { className: "print-operator", textContent: "*" }),
+        buildPrintDimension(part.width, edges.width1, edges.width2),
+        Object.assign(document.createElement("span"), { className: "print-operator", textContent: "=" }),
+        Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
+      );
+
+      item.appendChild(line);
+      report.appendChild(item);
+    });
+
+    return true;
+  }
+
+  $("print-btn").addEventListener("click", () => {
+    if (!preparePrintReport()) return;
+    window.print();
+  });
+
   $("export-btn").addEventListener("click", () => {
     const payload = { app: "kabinet-mdf", version: 2, exportedAt: new Date().toISOString(), unit: "cm", parts };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json;charset=utf-8"});
