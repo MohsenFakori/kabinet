@@ -280,3 +280,52 @@
     letter-spacing:.35mm;
   }
 }
+
+
+/* Print column headings and per-item number divider */
+@media print{
+  .print-column+.print-column{
+    border-left:0!important;
+    border-right:0!important;
+  }
+  .print-column-header{
+    display:flex;
+    align-items:center;
+    direction:ltr;
+    min-height:7mm;
+    margin:0 1mm 1mm;
+    padding:0 1mm 1.5mm;
+    border-bottom:.3mm solid #888;
+    font-family:Vazirmatn,Arial,sans-serif!important;
+    font-size:8.5pt;
+    font-weight:700;
+    color:#222!important;
+  }
+  .print-header-number{
+    flex:0 0 8mm;
+    box-sizing:border-box;
+    padding-right:1mm;
+    border-right:.3mm solid #888;
+    text-align:left;
+  }
+  .print-header-part{
+    flex:1 1 auto;
+    padding-left:2mm;
+    text-align:left;
+  }
+  .print-item{
+    gap:1.5mm!important;
+  }
+  .print-index{
+    flex:0 0 8mm!important;
+    box-sizing:border-box;
+    min-height:6mm;
+    padding-right:1mm;
+    border-right:.3mm solid #888;
+    text-align:left;
+  }
+  .print-line{
+    flex:1 1 auto;
+    min-width:0;
+  }
+}
