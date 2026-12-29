@@ -97,31 +97,47 @@
     const match = Object.entries(PAIR_MODES[axis]).find(([, values]) => values[0] === pair[0] && values[1] === pair[1]);
     return match ? match[0] : "manual";
   }
-  function syncEdgeControls() {
-    const edges = readEdges();
-    ["length", "width"].forEach(axis => {
-      const mode = pairModeFromEdges(axis, edges);
-      $("edge-" + axis + "-mode").value = mode;
-      $("manual-" + axis + "-edges").classList.toggle("hidden", mode !== "manual");
-    });
+  function updateEdgeSummary(edges = readEdges()) {
     const combined = Object.values(edges);
     const isFourBand = combined.every(value => value === "band");
     const isOneLengthTwoWidth = edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band";
     $("edge-mode").textContent = isFourBand ? "الگوی چهار لبه نوار" : isOneLengthTwoWidth ? "الگوی یک طول و دو عرض نوار" :
       combined.every(value => value === "none") ? "بدون عملیات" : "تنظیم دستی";
   }
+  function syncEdgeControls() {
+    const edges = readEdges();
+    ["length", "width"].forEach(axis => {
+      const modeSelect = $("edge-" + axis + "-mode");
+      // وقتی کاربر وارد تنظیم دستی شد، تا پایان ویرایش هر دو لبه همان حالت باز می‌ماند.
+      const mode = modeSelect.value === "manual" ? "manual" : pairModeFromEdges(axis, edges);
+      modeSelect.value = mode;
+      $("manual-" + axis + "-edges").classList.toggle("hidden", mode !== "manual");
+    });
+    updateEdgeSummary(edges);
+  }
   function writeEdges(edges = {}) {
     EDGE_KEYS.forEach(key => {
       const value = ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none";
       $("edge-" + key).value = value;
     });
+    ["length", "width"].forEach(axis => {
+      $("edge-" + axis + "-mode").value = pairModeFromEdges(axis, readEdges());
+    });
     syncEdgeControls();
   }
   function applyPairMode(axis, mode) {
-    if (mode !== "manual" && PAIR_MODES[axis][mode]) {
+    const modeSelect = $("edge-" + axis + "-mode");
+    if (mode === "manual") {
+      modeSelect.value = "manual";
+      $("manual-" + axis + "-edges").classList.remove("hidden");
+      updateEdgeSummary();
+      return;
+    }
+    if (PAIR_MODES[axis][mode]) {
       const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
       PAIR_MODES[axis][mode].forEach((value, index) => $("edge-" + keys[index]).value = value);
     }
+    modeSelect.value = mode;
     syncEdgeControls();
   }
   function setupEdgeControls() {
