@@ -45,35 +45,36 @@
       </div>
       <form id="part-form" novalidate>
         <input type="hidden" id="edit-id">
+        <div class="edge-preset-field">
+          <label for="edge-preset">الگوی آماده لبه‌ها</label>
+          <select id="edge-preset" class="edge-mode-select">
+            <option value="none">بدون عملیات</option><option value="fourBand">نوار چهارطرفه</option><option value="fourBevel">فارسی چهارطرفه</option>
+            <option value="oneLengthTwoWidthBand">یک طول و دو عرض نوار</option><option value="twoLengthOneWidthBand">دو طول و یک عرض نوار</option>
+            <option value="oneLengthOneWidthBand">یک طول و یک عرض نوار</option><option value="secondEdgeLengthWidthBand">یک طول و یک عرض نوار، لبه دوم</option>
+            <option value="twoLengthBandTwoWidthBevel">دو طول نوار و دو عرض فارسی</option><option value="twoLengthBevelTwoWidthBand">دو طول فارسی و دو عرض نوار</option>
+            <option value="custom">ترکیب انتخابی</option>
+          </select>
+        </div>
         <div class="form-grid">
           <label class="field field-unit"><span>یونیت <i>اختیاری</i></span><input id="part-unit" type="text" maxlength="80" placeholder="مثلاً: یونیت زمینی"></label>
           <label class="field"><span>ضخامت <b>cm</b></span><input id="part-thickness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1.6" required></label>
           <label class="field"><span>طول <b>cm</b></span><input id="part-length" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۷۲٫۵" required></label>
           <div class="field edge-flow-field">
-            <label for="edge-length-mode">وضعیت لبه‌های طول</label>
+            <label for="edge-length-mode">لبه‌های طول (لبه ۱ / لبه ۲)</label>
             <select id="edge-length-mode" class="edge-mode-select">
-              <option value="none">هر دو بدون عملیات</option><option value="both-band">هر دو لبه نوار</option><option value="both-bevel">هر دو لبه فارسی</option>
-              <option value="four-band">چهار لبه نوار</option><option value="one-length-two-width-band">یک طول و دو عرض نوار</option>
-              <option value="edge1-band">فقط طول ۱ نوار</option><option value="edge2-band">فقط طول ۲ نوار</option>
-              <option value="edge1-bevel">فقط طول ۱ فارسی</option><option value="edge2-bevel">فقط طول ۲ فارسی</option><option value="manual">تنظیم دستی دو لبه</option>
+              <option value="——">—— بدون عملیات</option><option value="NN">NN نوار / نوار</option><option value="NF">NF نوار / فارسی</option>
+              <option value="FN">FN فارسی / نوار</option><option value="FF">FF فارسی / فارسی</option><option value="N—">N— نوار / بدون عملیات</option>
+              <option value="—N">—N بدون عملیات / نوار</option><option value="F—">F— فارسی / بدون عملیات</option><option value="—F">—F بدون عملیات / فارسی</option>
             </select>
-            <div class="manual-edge-grid hidden" id="manual-length-edges">
-              <label>طول ۱<select id="edge-length1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-              <label>طول ۲<select id="edge-length2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-            </div>
           </div>
           <label class="field"><span>عرض <b>cm</b></span><input id="part-width" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۵۶٫۰" required></label>
           <div class="field edge-flow-field">
-            <label for="edge-width-mode">وضعیت لبه‌های عرض</label>
-            <select id="edge-width-mode" class="edge-mode-select">
-              <option value="none">هر دو بدون عملیات</option><option value="both-band">هر دو لبه نوار</option><option value="both-bevel">هر دو لبه فارسی</option>
-              <option value="edge1-band">فقط عرض ۱ نوار</option><option value="edge2-band">فقط عرض ۲ نوار</option>
-              <option value="edge1-bevel">فقط عرض ۱ فارسی</option><option value="edge2-bevel">فقط عرض ۲ فارسی</option><option value="manual">تنظیم دستی دو لبه</option>
+            <label for="edge-width-mode">لبه‌های عرض (لبه ۱ / لبه ۲)</label>
+            <select id="edge-length-mode" class="edge-mode-select">
+              <option value="——">—— بدون عملیات</option><option value="NN">NN نوار / نوار</option><option value="NF">NF نوار / فارسی</option>
+              <option value="FN">FN فارسی / نوار</option><option value="FF">FF فارسی / فارسی</option><option value="N—">N— نوار / بدون عملیات</option>
+              <option value="—N">—N بدون عملیات / نوار</option><option value="F—">F— فارسی / بدون عملیات</option><option value="—F">—F بدون عملیات / فارسی</option>
             </select>
-            <div class="manual-edge-grid hidden" id="manual-width-edges">
-              <label>عرض ۱<select id="edge-width1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-              <label>عرض ۲<select id="edge-width2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-            </div>
           </div>
           <label class="field"><span>تعداد</span><input id="part-quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="1" required></label>
         </div>
