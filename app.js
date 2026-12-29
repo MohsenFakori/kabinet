@@ -401,6 +401,18 @@
       for (let columnIndex = 0; columnIndex < 3; columnIndex++) {
         const column = document.createElement("div");
         column.className = "print-column";
+
+        const columnHeader = document.createElement("div");
+        columnHeader.className = "print-column-header";
+        const numberHeading = document.createElement("span");
+        numberHeading.className = "print-header-number";
+        numberHeading.textContent = "شماره";
+        const partHeading = document.createElement("span");
+        partHeading.className = "print-header-part";
+        partHeading.textContent = "قطعه";
+        columnHeader.append(numberHeading, partHeading);
+        column.appendChild(columnHeader);
+
         const startIndex = pageStart + columnIndex * columnSize;
         const columnParts = parts.slice(startIndex, startIndex + columnSize);
         columnParts.forEach((part, localIndex) => {
