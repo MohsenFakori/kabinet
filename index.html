@@ -100,6 +100,25 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="print-details-dialog" class="print-details-dialog">
+    <form id="print-details-form" class="print-details-form">
+      <div class="print-details-head">
+        <div><span class="section-kicker">تنظیمات خروجی</span><h2>اطلاعات سربرگ چاپ</h2><p>اطلاعات سفارش را وارد کن تا در سربرگ PDF نمایش داده شود.</p></div>
+        <button class="edit-close" id="print-details-close" type="button" aria-label="بستن پنجره">×</button>
+      </div>
+      <div class="print-details-grid">
+        <label class="field"><span>کارفرما</span><input id="print-client" name="client" type="text" maxlength="100" placeholder="نام کارفرما"></label>
+        <label class="field"><span>سفارش‌دهنده</span><input id="print-customer" name="customer" type="text" maxlength="100" placeholder="نام سفارش‌دهنده"></label>
+        <label class="field"><span>متریال</span><input id="print-material" name="material" type="text" maxlength="100" placeholder="مثلاً MDF"></label>
+        <label class="field"><span>رنگ</span><input id="print-color" name="color" type="text" maxlength="100" placeholder="رنگ یا کد رنگ"></label>
+        <label class="field print-date-field"><span>تاریخ</span><input id="print-date" name="date" type="date" required></label>
+      </div>
+      <div class="edit-dialog-actions">
+        <button class="btn btn-ghost" id="print-details-cancel" type="button">انصراف</button>
+        <button class="btn btn-primary" type="submit">آماده‌سازی چاپ</button>
+      </div>
+    </form>
+  </dialog>
   <section id="print-report" class="print-report" aria-label="فهرست قطعات برای چاپ"></section>
   <dialog id="edit-dialog" class="edit-dialog">
     <form id="edit-form" novalidate>
