@@ -92,6 +92,8 @@
     return Object.fromEntries(EDGE_KEYS.map(key => [key, $("edge-" + key).value]));
   }
   function pairModeFromEdges(axis, edges) {
+    if (axis === "length" && edges.length1 === "band" && edges.length2 === "band" && edges.width1 === "band" && edges.width2 === "band") return "four-band";
+    if (axis === "length" && edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band") return "one-length-two-width-band";
     const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
     const pair = keys.map(key => edges[key]);
     const match = Object.entries(PAIR_MODES[axis]).find(([, values]) => values[0] === pair[0] && values[1] === pair[1]);
@@ -99,10 +101,11 @@
   }
   function updateEdgeSummary(edges = readEdges()) {
     const combined = Object.values(edges);
+    const manualActive = ["length", "width"].some(axis => $("edge-" + axis + "-mode").value === "manual");
     const isFourBand = combined.every(value => value === "band");
     const isOneLengthTwoWidth = edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band";
-    $("edge-mode").textContent = isFourBand ? "الگوی چهار لبه نوار" : isOneLengthTwoWidth ? "الگوی یک طول و دو عرض نوار" :
-      combined.every(value => value === "none") ? "بدون عملیات" : "تنظیم دستی";
+    $("edge-mode").textContent = manualActive ? "تنظیم دستی" : isFourBand ? "الگوی چهار لبه نوار" : isOneLengthTwoWidth ? "الگوی یک طول و دو عرض نوار" :
+      combined.every(value => value === "none") ? "بدون عملیات" : "ترکیب انتخابی";
   }
   function syncEdgeControls() {
     const edges = readEdges();
@@ -133,7 +136,14 @@
       updateEdgeSummary();
       return;
     }
-    if (PAIR_MODES[axis][mode]) {
+    if (axis === "length" && mode === "four-band") {
+      EDGE_KEYS.forEach(key => $("edge-" + key).value = "band");
+    } else if (axis === "length" && mode === "one-length-two-width-band") {
+      $("edge-length1").value = "band";
+      $("edge-length2").value = "none";
+      $("edge-width1").value = "band";
+      $("edge-width2").value = "band";
+    } else if (PAIR_MODES[axis][mode]) {
       const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
       PAIR_MODES[axis][mode].forEach((value, index) => $("edge-" + keys[index]).value = value);
     }
