@@ -49,28 +49,33 @@
           <label class="field field-unit"><span>یونیت <i>اختیاری</i></span><input id="part-unit" type="text" maxlength="80" placeholder="مثلاً: یونیت زمینی"></label>
           <label class="field"><span>ضخامت <b>cm</b></span><input id="part-thickness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1.6" required></label>
           <label class="field"><span>طول <b>cm</b></span><input id="part-length" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۷۲٫۵" required></label>
+          <div class="field edge-flow-field">
+            <label for="edge-length-mode">وضعیت لبه‌های طول</label>
+            <select id="edge-length-mode" class="edge-mode-select">
+              <option value="none">هر دو بدون عملیات</option><option value="both-band">هر دو لبه نوار</option><option value="both-bevel">هر دو لبه فارسی</option>
+              <option value="edge1-band">فقط طول ۱ نوار</option><option value="edge2-band">فقط طول ۲ نوار</option>
+              <option value="edge1-bevel">فقط طول ۱ فارسی</option><option value="edge2-bevel">فقط طول ۲ فارسی</option><option value="manual">تنظیم دستی دو لبه</option>
+            </select>
+            <div class="manual-edge-grid hidden" id="manual-length-edges">
+              <label>طول ۱<select id="edge-length1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+              <label>طول ۲<select id="edge-length2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+            </div>
+          </div>
           <label class="field"><span>عرض <b>cm</b></span><input id="part-width" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۵۶٫۰" required></label>
+          <div class="field edge-flow-field">
+            <label for="edge-width-mode">وضعیت لبه‌های عرض</label>
+            <select id="edge-width-mode" class="edge-mode-select">
+              <option value="none">هر دو بدون عملیات</option><option value="both-band">هر دو لبه نوار</option><option value="both-bevel">هر دو لبه فارسی</option>
+              <option value="edge1-band">فقط عرض ۱ نوار</option><option value="edge2-band">فقط عرض ۲ نوار</option>
+              <option value="edge1-bevel">فقط عرض ۱ فارسی</option><option value="edge2-bevel">فقط عرض ۲ فارسی</option><option value="manual">تنظیم دستی دو لبه</option>
+            </select>
+            <div class="manual-edge-grid hidden" id="manual-width-edges">
+              <label>عرض ۱<select id="edge-width1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+              <label>عرض ۲<select id="edge-width2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+            </div>
+          </div>
           <label class="field"><span>تعداد</span><input id="part-quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="1" required></label>
         </div>
-        <section class="edges-editor" aria-labelledby="edges-title">
-          <div class="edges-heading">
-            <div><strong id="edges-title">پرداخت لبه‌ها</strong><small>برای هر لبه، نوع عملیات را مشخص کن.</small></div>
-            <span class="edge-mode" id="edge-mode">الگوی انتخابی</span>
-          </div>
-          <div class="edge-presets" role="group" aria-label="الگوهای آماده لبه‌ها">
-            <button class="preset-btn" type="button" data-edge-preset="all-band">هر چهار لبه نوار</button>
-            <button class="preset-btn" type="button" data-edge-preset="all-bevel">هر چهار لبه فارسی</button>
-            <button class="preset-btn" type="button" data-edge-preset="all-none">بدون عملیات</button>
-            <button class="preset-btn" type="button" data-edge-preset="length-band">فقط دو لبه طول، نوار</button>
-            <button class="preset-btn" type="button" data-edge-preset="length-bevel">فقط دو لبه طول، فارسی</button>
-          </div>
-          <div class="edge-grid">
-            <label class="edge-field"><span>لبه طول ۱</span><select id="edge-length1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-            <label class="edge-field"><span>لبه طول ۲</span><select id="edge-length2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-            <label class="edge-field"><span>لبه عرض ۱</span><select id="edge-width1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-            <label class="edge-field"><span>لبه عرض ۲</span><select id="edge-width2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
-          </div>
-        </section>
         <div class="form-footer">
           <p class="form-hint" id="form-hint">ابعاد را بر حسب سانتی‌متر وارد کن؛ با Enter بین فیلدها جابه‌جا شو.</p>
           <div class="form-actions"><button class="btn btn-ghost hidden" id="cancel-edit" type="button">انصراف</button><button class="btn btn-primary" id="submit-btn" type="submit"><span>＋</span> افزودن به فهرست</button></div>
