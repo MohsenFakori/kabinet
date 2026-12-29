@@ -80,6 +80,7 @@
       <div class="list-heading">
         <div class="panel-heading compact"><div><span class="section-kicker">قطعات ثبت‌شده</span><h2>فهرست قطعات</h2></div><span class="step-number">۰۲</span></div>
         <div class="toolbar">
+          <button class="btn btn-primary" id="print-btn" type="button">⎙ <span>چاپ / PDF</span></button>
           <button class="btn btn-outline" id="export-btn" type="button">↓ <span>دریافت JSON</span></button>
           <button class="btn btn-outline" id="import-btn" type="button">↑ <span>بارگذاری JSON</span></button>
           <input id="import-file" type="file" accept=".json,application/json" hidden>
@@ -99,6 +100,7 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section id="print-report" class="print-report" aria-label="فهرست قطعات برای چاپ"></section>
   <dialog id="edit-dialog" class="edit-dialog">
     <form id="edit-form" novalidate>
       <div class="edit-dialog-head">
