@@ -14,3 +14,8 @@
 .manual-edge-grid label{display:flex;flex-direction:column;gap:4px;color:#7a887e;font-size:9px}
 .manual-edge-grid select{width:100%;height:32px;border:1px solid #e1e8e2;border-radius:7px;padding:0 5px;background:#fff;color:#34443a;font:inherit;font-size:9px}
 .manual-edge-grid select:focus{outline:2px solid #65a77d;outline-offset:1px}
+
+/* Form layout for sequential dimensions and edge selections */
+@media(min-width:801px){.form-grid{grid-template-columns:1.1fr .75fr .9fr 1.3fr .9fr 1.3fr .7fr;align-items:start}}
+.edge-status{font-size:10px;color:#77857b;margin:11px 0 0;padding:7px 10px;background:#f6f9f6;border-radius:8px;width:max-content;max-width:100%}
+.edge-flow-field .manual-edge-grid:not(.hidden){margin-top:1px}
