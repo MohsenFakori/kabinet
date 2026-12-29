@@ -45,6 +45,9 @@
       </div>
       <form id="part-form" novalidate>
         <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          <label class="field field-unit"><span>یونیت <i>اختیاری</i></span><input id="part-unit" type="text" maxlength="80" placeholder="مثلاً: یونیت زمینی"></label>
+          <label class="field"><span>ضخامت <b>cm</b></span><input id="part-thickness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1.6" required></label>
         <div class="edge-preset-field">
           <label for="edge-preset">الگوی آماده لبه‌ها</label>
           <select id="edge-preset" class="edge-mode-select">
@@ -55,9 +58,6 @@
             <option value="custom">ترکیب انتخابی</option>
           </select>
         </div>
-        <div class="form-grid">
-          <label class="field field-unit"><span>یونیت <i>اختیاری</i></span><input id="part-unit" type="text" maxlength="80" placeholder="مثلاً: یونیت زمینی"></label>
-          <label class="field"><span>ضخامت <b>cm</b></span><input id="part-thickness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1.6" required></label>
           <label class="field"><span>طول <b>cm</b></span><input id="part-length" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۷۲٫۵" required></label>
           <div class="field edge-flow-field">
             <label for="edge-length-mode">لبه‌های طول (لبه ۱ / لبه ۲)</label>
