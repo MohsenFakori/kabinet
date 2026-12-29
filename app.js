@@ -316,23 +316,21 @@
     number.textContent = printNumber(value);
     dimension.appendChild(number);
 
-    const hasBand = firstEdge === "band" || secondEdge === "band";
-    const hasBevel = firstEdge === "bevel" || secondEdge === "bevel";
-    if (hasBand || hasBevel) {
-      const marks = document.createElement("span");
-      marks.className = "print-marks";
-
-      const line = document.createElement("span");
-      line.className = hasBand ? "print-band-line" : "print-mark-placeholder";
-      marks.appendChild(line);
-
-      const bevel = document.createElement("span");
-      bevel.className = hasBevel ? "print-bevel-mark" : "print-mark-placeholder";
-      if (hasBevel) bevel.textContent = "F";
-      marks.appendChild(bevel);
-
-      dimension.appendChild(marks);
-    }
+    const marks = document.createElement("span");
+    marks.className = "print-marks";
+    [firstEdge, secondEdge].forEach(edge => {
+      if (edge === "band") {
+        const line = document.createElement("span");
+        line.className = "print-band-line";
+        marks.appendChild(line);
+      } else if (edge === "bevel") {
+        const bevel = document.createElement("span");
+        bevel.className = "print-bevel-mark";
+        bevel.textContent = "F";
+        marks.appendChild(bevel);
+      }
+    });
+    if (marks.childElementCount) dimension.appendChild(marks);
     return dimension;
   }
 
@@ -366,12 +364,13 @@
 
     const heading = document.createElement("h1");
     heading.className = "print-title";
-    heading.textContent = "فهرست قطعات MDF";
+    heading.textContent = details.title || "فهرست قطعات MDF";
     report.appendChild(heading);
 
     const header = document.createElement("section");
     header.className = "print-header";
     header.dir = "rtl";
+    addPrintInfoRow(header, "عنوان", details.title);
     addPrintInfoRow(header, "کارفرما", details.client);
     addPrintInfoRow(header, "سفارش‌دهنده", details.customer);
     addPrintInfoRow(header, "متریال", details.material);
@@ -383,29 +382,36 @@
     list.className = "print-parts-grid";
     list.setAttribute("aria-label", "قطعات سفارش");
 
-    parts.forEach((part, index) => {
-      const edges = { ...defaultEdges(), ...(part.edges || {}) };
-      const item = document.createElement("article");
-      item.className = "print-item";
-      item.dir = "ltr";
+    const columnSize = Math.ceil(parts.length / 3);
+    for (let columnIndex = 0; columnIndex < 3; columnIndex++) {
+      const column = document.createElement("div");
+      column.className = "print-column";
+      const columnParts = parts.slice(columnIndex * columnSize, (columnIndex + 1) * columnSize);
+      columnParts.forEach((part, localIndex) => {
+        const index = columnIndex * columnSize + localIndex;
+        const edges = { ...defaultEdges(), ...(part.edges || {}) };
+        const item = document.createElement("article");
+        item.className = "print-item";
+        item.dir = "ltr";
 
-      const number = document.createElement("span");
-      number.className = "print-index";
-      number.textContent = String(index + 1) + ".";
+        const number = document.createElement("span");
+        number.className = "print-index";
+        number.textContent = String(index + 1) + ".";
 
-      const line = document.createElement("div");
-      line.className = "print-line";
-      line.append(
-        buildPrintDimension(part.length, edges.length1, edges.length2),
-        Object.assign(document.createElement("span"), { className: "print-operator", textContent: "*" }),
-        buildPrintDimension(part.width, edges.width1, edges.width2),
-        Object.assign(document.createElement("span"), { className: "print-operator", textContent: "=" }),
-        Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
-      );
-
-      item.append(number, line);
-      list.appendChild(item);
-    });
+        const line = document.createElement("div");
+        line.className = "print-line";
+        line.append(
+          buildPrintDimension(part.length, edges.length1, edges.length2),
+          Object.assign(document.createElement("span"), { className: "print-operator", textContent: "*" }),
+          buildPrintDimension(part.width, edges.width1, edges.width2),
+          Object.assign(document.createElement("span"), { className: "print-operator", textContent: "=" }),
+          Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
+        );
+        item.append(number, line);
+        column.appendChild(item);
+      });
+      list.appendChild(column);
+    }
     report.appendChild(list);
     return true;
   }
@@ -421,6 +427,7 @@
       return;
     }
     $("print-date").value = localDateValue();
+    $("print-title-input").value = "فهرست قطعات MDF";
     $("print-details-dialog").showModal();
     $("print-client").focus();
   });
@@ -430,6 +437,7 @@
   $("print-details-form").addEventListener("submit", event => {
     event.preventDefault();
     const details = {
+      title: $("print-title-input").value.trim(),
       client: $("print-client").value.trim(),
       customer: $("print-customer").value.trim(),
       material: $("print-material").value.trim(),
