@@ -75,86 +75,64 @@
   const digits = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   const EDGE_KEYS = ["length1", "length2", "width1", "width2"];
   const EDGE_LABELS = { none: "بدون عملیات", band: "نوار", bevel: "فارسی" };
-  const PAIR_MODES = {
-    length: {
-      none: ["none", "none"], "both-band": ["band", "band"], "both-bevel": ["bevel", "bevel"],
-      "edge1-band": ["band", "none"], "edge2-band": ["none", "band"],
-      "edge1-bevel": ["bevel", "none"], "edge2-bevel": ["none", "bevel"]
-    },
-    width: {
-      none: ["none", "none"], "both-band": ["band", "band"], "both-bevel": ["bevel", "bevel"],
-      "edge1-band": ["band", "none"], "edge2-band": ["none", "band"],
-      "edge1-bevel": ["bevel", "none"], "edge2-bevel": ["none", "bevel"]
-    }
+  const PAIR_CODES = ["——", "NN", "NF", "FN", "FF", "N—", "—N", "F—", "—F"];
+  const PAIR_VALUES = {
+    "——": ["none", "none"], "NN": ["band", "band"], "NF": ["band", "bevel"],
+    "FN": ["bevel", "band"], "FF": ["bevel", "bevel"], "N—": ["band", "none"],
+    "—N": ["none", "band"], "F—": ["bevel", "none"], "—F": ["none", "bevel"]
+  };
+  const PRESETS = {
+    none: { length: "——", width: "——", label: "بدون عملیات" },
+    fourBand: { length: "NN", width: "NN", label: "نوار چهارطرفه" },
+    fourBevel: { length: "FF", width: "FF", label: "فارسی چهارطرفه" },
+    oneLengthTwoWidthBand: { length: "N—", width: "NN", label: "یک طول و دو عرض نوار" },
+    twoLengthOneWidthBand: { length: "NN", width: "N—", label: "دو طول و یک عرض نوار" },
+    oneLengthOneWidthBand: { length: "N—", width: "N—", label: "یک طول و یک عرض نوار" },
+    secondEdgeLengthWidthBand: { length: "—N", width: "—N", label: "یک طول و یک عرض نوار، لبه دوم" },
+    twoLengthBandTwoWidthBevel: { length: "NN", width: "FF", label: "دو طول نوار و دو عرض فارسی" },
+    twoLengthBevelTwoWidthBand: { length: "FF", width: "NN", label: "دو طول فارسی و دو عرض نوار" }
   };
   const defaultEdges = () => ({ length1: "none", length2: "none", width1: "none", width2: "none" });
+  function pairCodeToValues(code) { return PAIR_VALUES[code] || PAIR_VALUES["——"]; }
   function readEdges() {
-    return Object.fromEntries(EDGE_KEYS.map(key => [key, $("edge-" + key).value]));
+    const length = pairCodeToValues($("edge-length-mode").value);
+    const width = pairCodeToValues($("edge-width-mode").value);
+    return { length1: length[0], length2: length[1], width1: width[0], width2: width[1] };
   }
-  function pairModeFromEdges(axis, edges) {
-    if (axis === "length" && edges.length1 === "band" && edges.length2 === "band" && edges.width1 === "band" && edges.width2 === "band") return "four-band";
-    if (axis === "length" && edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band") return "one-length-two-width-band";
-    const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-    const pair = keys.map(key => edges[key]);
-    const match = Object.entries(PAIR_MODES[axis]).find(([, values]) => values[0] === pair[0] && values[1] === pair[1]);
-    return match ? match[0] : "manual";
+  function pairCodeFromEdges(first, second) {
+    const match = Object.entries(PAIR_VALUES).find(([, values]) => values[0] === first && values[1] === second);
+    return match ? match[0] : "——";
   }
   function updateEdgeSummary(edges = readEdges()) {
-    const combined = Object.values(edges);
-    const manualActive = ["length", "width"].some(axis => $("edge-" + axis + "-mode").value === "manual");
-    const isFourBand = combined.every(value => value === "band");
-    const isOneLengthTwoWidth = edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band";
-    $("edge-mode").textContent = manualActive ? "تنظیم دستی" : isFourBand ? "الگوی چهار لبه نوار" : isOneLengthTwoWidth ? "الگوی یک طول و دو عرض نوار" :
-      combined.every(value => value === "none") ? "بدون عملیات" : "ترکیب انتخابی";
-  }
-  function syncEdgeControls() {
-    const edges = readEdges();
-    ["length", "width"].forEach(axis => {
-      const modeSelect = $("edge-" + axis + "-mode");
-      // وقتی کاربر وارد تنظیم دستی شد، تا پایان ویرایش هر دو لبه همان حالت باز می‌ماند.
-      const mode = modeSelect.value === "manual" ? "manual" : pairModeFromEdges(axis, edges);
-      modeSelect.value = mode;
-      $("manual-" + axis + "-edges").classList.toggle("hidden", mode !== "manual");
-    });
-    updateEdgeSummary(edges);
+    const values = Object.values(edges);
+    const selectedPreset = Object.values(PRESETS).find(p => p.length === $("edge-length-mode").value && p.width === $("edge-width-mode").value);
+    $("edge-mode").textContent = selectedPreset ? selectedPreset.label :
+      values.every(value => value === "none") ? "بدون عملیات" : "ترکیب انتخابی";
+    const presetSelect = $("edge-preset");
+    if (presetSelect) {
+      const match = Object.entries(PRESETS).find(([, p]) => p.length === $("edge-length-mode").value && p.width === $("edge-width-mode").value);
+      presetSelect.value = match ? match[0] : "custom";
+    }
   }
   function writeEdges(edges = {}) {
-    EDGE_KEYS.forEach(key => {
-      const value = ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none";
-      $("edge-" + key).value = value;
-    });
-    ["length", "width"].forEach(axis => {
-      $("edge-" + axis + "-mode").value = pairModeFromEdges(axis, readEdges());
-    });
-    syncEdgeControls();
+    const clean = Object.fromEntries(EDGE_KEYS.map(key => [key, ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none"]));
+    $("edge-length-mode").value = pairCodeFromEdges(clean.length1, clean.length2);
+    $("edge-width-mode").value = pairCodeFromEdges(clean.width1, clean.width2);
+    updateEdgeSummary(clean);
   }
-  function applyPairMode(axis, mode) {
-    const modeSelect = $("edge-" + axis + "-mode");
-    if (mode === "manual") {
-      modeSelect.value = "manual";
-      $("manual-" + axis + "-edges").classList.remove("hidden");
-      updateEdgeSummary();
-      return;
-    }
-    if (axis === "length" && mode === "four-band") {
-      EDGE_KEYS.forEach(key => $("edge-" + key).value = "band");
-    } else if (axis === "length" && mode === "one-length-two-width-band") {
-      $("edge-length1").value = "band";
-      $("edge-length2").value = "none";
-      $("edge-width1").value = "band";
-      $("edge-width2").value = "band";
-    } else if (PAIR_MODES[axis][mode]) {
-      const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-      PAIR_MODES[axis][mode].forEach((value, index) => $("edge-" + keys[index]).value = value);
-    }
-    modeSelect.value = mode;
-    syncEdgeControls();
+  function applyPreset(presetKey) {
+    const preset = PRESETS[presetKey];
+    if (!preset) return;
+    $("edge-length-mode").value = preset.length;
+    $("edge-width-mode").value = preset.width;
+    updateEdgeSummary();
   }
   function setupEdgeControls() {
     ["length", "width"].forEach(axis => {
-      $("edge-" + axis + "-mode").addEventListener("change", event => applyPairMode(axis, event.target.value));
-      const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-      keys.forEach(key => $("edge-" + key).addEventListener("change", syncEdgeControls));
+      $("edge-" + axis + "-mode").addEventListener("change", updateEdgeSummary);
+    });
+    $("edge-preset").addEventListener("change", event => {
+      if (event.target.value !== "custom") applyPreset(event.target.value);
     });
     writeEdges(defaultEdges());
   }
