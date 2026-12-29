@@ -291,14 +291,14 @@
   .print-column-header{
     display:grid;
     grid-template-columns:8mm minmax(0,1fr);
-    column-gap:1.5mm;
-    align-items:center;
+    column-gap:0;
+    align-items:stretch;
     box-sizing:border-box;
-    width:calc(100% - 2mm);
+    width:100%;
     direction:ltr;
     min-height:7mm;
-    margin:0 1mm 1mm;
-    padding:0 1mm 1.5mm;
+    margin:0;
+    padding:0;
     border-bottom:.3mm solid #888;
     font-family:Vazirmatn,Arial,sans-serif!important;
     font-size:8.5pt;
@@ -306,29 +306,47 @@
     color:#222!important;
   }
   .print-header-number{
+    display:flex;
+    align-items:center;
+    justify-content:center;
     box-sizing:border-box;
-    padding-right:1mm;
     border-right:.3mm solid #888;
-    text-align:left;
+    text-align:center;
   }
   .print-header-part{
+    display:flex;
+    align-items:center;
+    justify-content:center;
     width:100%;
     box-sizing:border-box;
     text-align:center;
   }
   .print-item{
-    gap:1.5mm!important;
+    display:grid!important;
+    grid-template-columns:8mm minmax(0,1fr);
+    column-gap:0!important;
+    align-items:stretch;
+    padding:0!important;
+    border-bottom:.2mm solid #bbb!important;
   }
   .print-index{
-    flex:0 0 8mm!important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     box-sizing:border-box;
-    min-height:6mm;
-    padding-right:1mm;
+    min-height:8mm;
+    padding:0!important;
     border-right:.3mm solid #888;
-    text-align:left;
+    text-align:center;
   }
   .print-line{
-    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:nowrap;
+    gap:1.3mm!important;
     min-width:0;
+    padding:1.5mm 1mm;
+    box-sizing:border-box;
   }
 }
