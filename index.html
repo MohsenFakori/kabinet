@@ -52,6 +52,25 @@
           <label class="field"><span>عرض <b>cm</b></span><input id="part-width" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۵۶٫۰" required></label>
           <label class="field"><span>تعداد</span><input id="part-quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="1" required></label>
         </div>
+        <section class="edges-editor" aria-labelledby="edges-title">
+          <div class="edges-heading">
+            <div><strong id="edges-title">پرداخت لبه‌ها</strong><small>برای هر لبه، نوع عملیات را مشخص کن.</small></div>
+            <span class="edge-mode" id="edge-mode">الگوی انتخابی</span>
+          </div>
+          <div class="edge-presets" role="group" aria-label="الگوهای آماده لبه‌ها">
+            <button class="preset-btn" type="button" data-edge-preset="all-band">هر چهار لبه نوار</button>
+            <button class="preset-btn" type="button" data-edge-preset="all-bevel">هر چهار لبه فارسی</button>
+            <button class="preset-btn" type="button" data-edge-preset="all-none">بدون عملیات</button>
+            <button class="preset-btn" type="button" data-edge-preset="length-band">فقط دو لبه طول، نوار</button>
+            <button class="preset-btn" type="button" data-edge-preset="length-bevel">فقط دو لبه طول، فارسی</button>
+          </div>
+          <div class="edge-grid">
+            <label class="edge-field"><span>لبه طول ۱</span><select id="edge-length1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+            <label class="edge-field"><span>لبه طول ۲</span><select id="edge-length2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+            <label class="edge-field"><span>لبه عرض ۱</span><select id="edge-width1"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+            <label class="edge-field"><span>لبه عرض ۲</span><select id="edge-width2"><option value="none">بدون عملیات</option><option value="band">نوار</option><option value="bevel">فارسی</option></select></label>
+          </div>
+        </section>
         <div class="form-footer">
           <p class="form-hint" id="form-hint">ابعاد را بر حسب سانتی‌متر وارد کن؛ با Enter بین فیلدها جابه‌جا شو.</p>
           <div class="form-actions"><button class="btn btn-ghost hidden" id="cancel-edit" type="button">انصراف</button><button class="btn btn-primary" id="submit-btn" type="submit"><span>＋</span> افزودن به فهرست</button></div>
@@ -71,7 +90,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th class="number-col">ردیف</th><th>یونیت</th><th>طول (cm)</th><th>عرض (cm)</th><th>ضخامت (cm)</th><th>تعداد</th><th>عملیات</th></tr></thead>
+          <thead><tr><th class="number-col">ردیف</th><th>یونیت</th><th>طول (cm)</th><th>عرض (cm)</th><th>ضخامت (cm)</th><th>تعداد</th><th>لبه‌ها</th><th>عملیات</th></tr></thead>
           <tbody id="parts-body"></tbody>
         </table>
         <div class="empty-state" id="empty-state"><div class="empty-illustration">▤</div><strong>هنوز قطعه‌ای ثبت نشده است</strong><p>از فرم بالا اولین قطعه را به فهرست اضافه کن.</p></div>
