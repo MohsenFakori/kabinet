@@ -20,8 +20,3 @@
 .edge-status{font-size:10px;color:#77857b;margin:11px 0 0;padding:7px 10px;background:#f6f9f6;border-radius:8px;width:max-content;max-width:100%}
 .edge-flow-field .manual-edge-grid:not(.hidden){margin-top:1px}
 
-
-/* Agreed edge-pattern preset selector */
-.edge-preset-field{display:flex;flex-direction:column;gap:7px;grid-column:1/-1;min-width:0;margin-bottom:2px}
-.edge-preset-field label{font-size:11px;font-weight:600;color:#48564d}
-.edge-preset-field select{max-width:100%}
