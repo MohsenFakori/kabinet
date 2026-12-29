@@ -228,3 +228,33 @@
   .print-bevel-mark{font-size:8pt!important;line-height:2.6mm!important}
   .print-operator,.print-quantity{font-size:10pt!important}
 }
+
+
+/* Print layout refinements: sequential columns and exact per-edge marks */
+@media print{
+  .print-parts-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    direction:rtl!important;
+    column-gap:0!important;
+    row-gap:0!important;
+    align-items:stretch!important;
+  }
+  .print-column{min-width:0;padding:0 2mm}
+  .print-column+.print-column{border-right:.25mm solid #aaa}
+  .print-item{border-bottom:.2mm solid #bbb!important;padding:2.2mm 1mm!important}
+  .print-marks{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:.35mm!important;
+    width:100%;
+    min-height:0!important;
+    margin-top:.4mm!important;
+  }
+  .print-band-line{height:0!important;min-height:0!important}
+  .print-bevel-mark{line-height:2.6mm!important}
+}
+.print-title-field{grid-column:span 2}
+@media(max-width:520px){.print-title-field{grid-column:span 2}}
