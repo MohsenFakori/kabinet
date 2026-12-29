@@ -139,8 +139,9 @@
       const part = { id: editingId || crypto.randomUUID(), ...data, createdAt: previous?.createdAt || Date.now(), updatedAt: Date.now() };
       await storeTransaction("readwrite", store => store.put(part));
       await loadParts();
-      resetForm();
-      if (!editingId) { $("part-length").focus(); $("part-length").select(); }
+      resetForm(true);
+      $("part-length").focus();
+      $("part-length").select();
       notify(editingId ? "تغییرات قطعه ذخیره شد." : "قطعه به فهرست اضافه شد.");
     } catch (error) { notify(error.message || "خطا در ثبت اطلاعات."); }
   });
@@ -160,8 +161,10 @@
     $("part-form").scrollIntoView({behavior:"smooth",block:"center"});
   }
 
-  function resetForm() {
+  function resetForm(preserveUnit = false) {
+    const savedUnit = preserveUnit ? $("part-unit").value : "";
     form.reset();
+    $("part-unit").value = savedUnit;
     $("edit-id").value = "";
     $("part-thickness").value = "1.6";
     $("part-quantity").value = "1";
@@ -170,7 +173,7 @@
     $("cancel-edit").classList.add("hidden");
     $("form-hint").textContent = "ابعاد را بر حسب سانتی‌متر وارد کن؛ با Enter بین فیلدها جابه‌جا شو.";
   }
-  $("cancel-edit").addEventListener("click", resetForm);
+  $("cancel-edit").addEventListener("click", () => resetForm(true));
 
   function confirmAction(title, message, action) {
     const dialog = $("confirm-dialog");
@@ -252,10 +255,11 @@
     const thickness = $("part-thickness");
     const quantity = $("part-quantity");
     const flow = [
-      { field: unit, next: length, selectNext: true },
+      // یونیت و ضخامت معمولاً برای چند قطعه ثابت می‌مانند؛ فقط فوکوس جابه‌جا شود.
+      { field: unit, next: thickness, selectNext: false },
+      { field: thickness, next: length, selectNext: true },
       { field: length, next: width, selectNext: true },
-      { field: width, next: thickness, selectNext: false },
-      { field: thickness, next: quantity, selectNext: true }
+      { field: width, next: quantity, selectNext: true }
     ];
     flow.forEach(({field,next,selectNext}) => field.addEventListener("keydown", event => {
       if (event.key !== "Enter") return;
