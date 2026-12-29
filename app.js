@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const DB_NAME = "kabinet-mdf";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE = "parts";
   const $ = (id) => document.getElementById(id);
   const form = $("part-form");
@@ -15,11 +15,30 @@
     return new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) return reject(new Error("مرورگر شما از ذخیره‌سازی محلی پشتیبانی نمی‌کند."));
       const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = () => {
+      request.onupgradeneeded = event => {
         const database = request.result;
+        let store;
         if (!database.objectStoreNames.contains(STORE)) {
-          const store = database.createObjectStore(STORE, { keyPath: "id" });
+          store = database.createObjectStore(STORE, { keyPath: "id" });
           store.createIndex("createdAt", "createdAt");
+        } else {
+          store = request.transaction.objectStore(STORE);
+        }
+        // نسخه قبلی ابعاد را بر حسب میلی‌متر ذخیره می‌کرد؛ برای حفظ داده‌ها به سانتی‌متر تبدیل می‌کنیم.
+        if (event.oldVersion === 1) {
+          const cursorRequest = store.openCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            const record = cursor.value;
+            ["length", "width", "thickness"].forEach(key => {
+              if (Number.isFinite(Number(record[key]))) record[key] = Math.round(Number(record[key])) / 10;
+            });
+            if (record.name && !record.unit) record.unit = record.name;
+            delete record.name;
+            cursor.update(record);
+            cursor.continue();
+          };
         }
       };
       request.onsuccess = () => resolve(request.result);
@@ -53,7 +72,7 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
-  const digits = value => new Intl.NumberFormat("fa-IR").format(value);
+  const digits = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   function render() {
     tbody.replaceChildren();
     emptyState.classList.toggle("hidden", parts.length !== 0);
@@ -62,12 +81,12 @@
     $("list-summary").textContent = digits(parts.length) + " ردیف · " + digits(parts.reduce((sum, p) => sum + p.quantity, 0)) + " قطعه";
     parts.forEach((part, index) => {
       const tr = document.createElement("tr");
-      const values = [digits(index + 1), part.name || "—", digits(part.length), digits(part.width), digits(part.thickness), digits(part.quantity)];
+      const values = [digits(index + 1), part.unit || part.name || "—", digits(part.length), digits(part.width), digits(part.thickness), digits(part.quantity)];
       values.forEach((value, i) => {
         const td = document.createElement("td");
         td.textContent = value;
         if (i === 0) td.className = "unit-value";
-        if (i === 1) td.className = part.name ? "part-name" : "muted-name";
+        if (i === 1) td.className = (part.unit || part.name) ? "part-name" : "muted-name";
         if (i >= 2) td.classList.add("unit-value");
         tr.appendChild(td);
       });
@@ -76,11 +95,11 @@
       wrap.className = "row-actions";
       const edit = document.createElement("button");
       edit.type = "button"; edit.className = "icon-btn"; edit.textContent = "ویرایش";
-      edit.setAttribute("aria-label", "ویرایش " + (part.name || "قطعه " + (index + 1)));
+      edit.setAttribute("aria-label", "ویرایش " + (part.unit || part.name || "قطعه " + (index + 1)));
       edit.addEventListener("click", () => startEdit(part.id));
       const del = document.createElement("button");
       del.type = "button"; del.className = "icon-btn delete"; del.textContent = "حذف";
-      del.setAttribute("aria-label", "حذف " + (part.name || "قطعه " + (index + 1)));
+      del.setAttribute("aria-label", "حذف " + (part.unit || part.name || "قطعه " + (index + 1)));
       del.addEventListener("click", () => confirmAction("حذف قطعه", "این قطعه از فهرست حذف شود؟", async () => {
         await storeTransaction("readwrite", store => store.delete(part.id));
         if ($("edit-id").value === part.id) resetForm();
@@ -91,18 +110,23 @@
   }
 
   function getFormData() {
-    const fields = ["length", "width", "thickness", "quantity"];
     const values = {};
-    for (const key of fields) {
-      const raw = $( "part-" + key).value.trim();
+    for (const key of ["length", "width", "thickness"]) {
+      const raw = $("part-" + key).value.trim();
       const number = Number(raw);
-      const max = key === "thickness" ? 1000 : 100000;
-      if (!raw || !Number.isSafeInteger(number) || number < 1 || number > max) {
-        throw new Error("مقدار «" + ({length:"طول",width:"عرض",thickness:"ضخامت",quantity:"تعداد"}[key]) + "» باید یک عدد صحیح و معتبر باشد.");
+      const max = key === "thickness" ? 100 : 10000;
+      if (!raw || !Number.isFinite(number) || number < 0.1 || number > max || Math.abs(number * 10 - Math.round(number * 10)) > 1e-8) {
+        throw new Error("مقدار «" + ({length:"طول",width:"عرض",thickness:"ضخامت"}[key]) + "» باید عددی مثبت با حداکثر یک رقم اعشار باشد.");
       }
-      values[key] = number;
+      values[key] = Math.round(number * 10) / 10;
     }
-    values.name = $("part-name").value.trim();
+    const quantityRaw = $("part-quantity").value.trim();
+    const quantity = Number(quantityRaw);
+    if (!quantityRaw || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000) {
+      throw new Error("تعداد باید یک عدد صحیح مثبت باشد.");
+    }
+    values.quantity = quantity;
+    values.unit = $("part-unit").value.trim();
     return values;
   }
 
@@ -116,6 +140,7 @@
       await storeTransaction("readwrite", store => store.put(part));
       await loadParts();
       resetForm();
+      if (!editingId) { $("part-length").focus(); $("part-length").select(); }
       notify(editingId ? "تغییرات قطعه ذخیره شد." : "قطعه به فهرست اضافه شد.");
     } catch (error) { notify(error.message || "خطا در ثبت اطلاعات."); }
   });
@@ -124,25 +149,26 @@
     const part = parts.find(p => p.id === id);
     if (!part) return;
     $("edit-id").value = part.id;
-    $("part-name").value = part.name || "";
+    $("part-unit").value = part.unit || part.name || "";
     ["length","width","thickness","quantity"].forEach(key => $("part-" + key).value = part[key]);
     $("form-title").textContent = "ویرایش قطعه";
     $("submit-btn").innerHTML = "<span>✓</span> ذخیره تغییرات";
     $("cancel-edit").classList.remove("hidden");
     $("form-hint").textContent = "در حال ویرایش اطلاعات قطعه انتخاب‌شده هستی.";
-    $("part-name").focus();
+    $("part-length").focus();
+    $("part-length").select();
     $("part-form").scrollIntoView({behavior:"smooth",block:"center"});
   }
 
   function resetForm() {
     form.reset();
     $("edit-id").value = "";
-    $("part-thickness").value = "16";
+    $("part-thickness").value = "1.6";
     $("part-quantity").value = "1";
     $("form-title").textContent = "افزودن قطعه جدید";
     $("submit-btn").innerHTML = "<span>＋</span> افزودن به فهرست";
     $("cancel-edit").classList.add("hidden");
-    $("form-hint").textContent = "ابعاد را بر حسب میلی‌متر وارد کن.";
+    $("form-hint").textContent = "ابعاد را بر حسب سانتی‌متر وارد کن؛ با Enter بین فیلدها جابه‌جا شو.";
   }
   $("cancel-edit").addEventListener("click", resetForm);
 
@@ -173,7 +199,7 @@
   });
 
   $("export-btn").addEventListener("click", () => {
-    const payload = { app: "kabinet-mdf", version: 1, exportedAt: new Date().toISOString(), unit: "mm", parts };
+    const payload = { app: "kabinet-mdf", version: 2, exportedAt: new Date().toISOString(), unit: "cm", parts };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -196,13 +222,18 @@
       const clean = incoming.map((p, i) => {
         if (!p || typeof p !== "object") throw new Error("اطلاعات ردیف " + (i + 1) + " معتبر نیست.");
         const numeric = {};
-        for (const key of ["length","width","thickness","quantity"]) {
-          const n = Number(p[key]);
-          const max = key === "thickness" ? 1000 : 100000;
-          if (!Number.isSafeInteger(n) || n < 1 || n > max) throw new Error("ابعاد یا تعداد ردیف " + (i + 1) + " معتبر نیست.");
-          numeric[key] = n;
+        const sourceUnit = !Array.isArray(parsed) && parsed?.unit === "cm" ? "cm" : "mm";
+        for (const key of ["length","width","thickness"]) {
+          const raw = Number(p[key]);
+          const n = sourceUnit === "mm" ? raw / 10 : raw;
+          const max = key === "thickness" ? 100 : 10000;
+          if (!Number.isFinite(n) || n < 0.1 || n > max || Math.abs(n * 10 - Math.round(n * 10)) > 1e-8) throw new Error("ابعاد ردیف " + (i + 1) + " معتبر نیست.");
+          numeric[key] = Math.round(n * 10) / 10;
         }
-        return {id: (typeof p.id === "string" && p.id.length < 100) ? p.id : crypto.randomUUID(), name: typeof p.name === "string" ? p.name.slice(0,80) : "", ...numeric, createdAt: Number.isFinite(p.createdAt) ? p.createdAt : Date.now(), updatedAt: Date.now()};
+        const quantity = Number(p.quantity);
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000) throw new Error("تعداد ردیف " + (i + 1) + " معتبر نیست.");
+        numeric.quantity = quantity;
+        return {id: crypto.randomUUID(), unit: typeof p.unit === "string" ? p.unit.slice(0,80) : (typeof p.name === "string" ? p.name.slice(0,80) : ""), ...numeric, createdAt: Number.isFinite(p.createdAt) ? p.createdAt : Date.now(), updatedAt: Date.now()};
       });
       confirmAction("بارگذاری فهرست", parts.length ? "فهرست فعلی با " + digits(clean.length) + " ردیف فایل جایگزین می‌شود. ادامه می‌دهی؟" : digits(clean.length) + " ردیف به فهرست اضافه می‌شود. ادامه می‌دهی؟", async () => {
         await storeTransaction("readwrite", store => {
@@ -214,8 +245,33 @@
     } catch (error) { notify(error.message || "خواندن فایل ناموفق بود."); }
   });
 
+  function setupEnterFlow() {
+    const unit = $("part-unit");
+    const length = $("part-length");
+    const width = $("part-width");
+    const thickness = $("part-thickness");
+    const quantity = $("part-quantity");
+    const flow = [
+      { field: unit, next: length, selectNext: true },
+      { field: length, next: width, selectNext: true },
+      { field: width, next: thickness, selectNext: false },
+      { field: thickness, next: quantity, selectNext: true }
+    ];
+    flow.forEach(({field,next,selectNext}) => field.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      next.focus();
+      if (selectNext) next.select();
+    }));
+    quantity.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      form.requestSubmit();
+    });
+  }
+
   async function init() {
-    try { db = await openDatabase(); await loadParts(); }
+    try { db = await openDatabase(); await loadParts(); setupEnterFlow(); $("part-length").focus(); $("part-length").select(); }
     catch (error) {
       document.querySelectorAll("button,input").forEach(el => el.disabled = true);
       notify(error.message || "ذخیره‌سازی در این مرورگر در دسترس نیست.");
