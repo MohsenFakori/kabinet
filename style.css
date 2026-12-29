@@ -289,8 +289,12 @@
     border-right:0!important;
   }
   .print-column-header{
-    display:flex;
+    display:grid;
+    grid-template-columns:8mm minmax(0,1fr);
+    column-gap:1.5mm;
     align-items:center;
+    box-sizing:border-box;
+    width:calc(100% - 2mm);
     direction:ltr;
     min-height:7mm;
     margin:0 1mm 1mm;
@@ -302,16 +306,15 @@
     color:#222!important;
   }
   .print-header-number{
-    flex:0 0 8mm;
     box-sizing:border-box;
     padding-right:1mm;
     border-right:.3mm solid #888;
     text-align:left;
   }
   .print-header-part{
-    flex:1 1 auto;
-    padding-left:2mm;
-    text-align:left;
+    width:100%;
+    box-sizing:border-box;
+    text-align:center;
   }
   .print-item{
     gap:1.5mm!important;
