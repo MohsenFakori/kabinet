@@ -339,27 +339,21 @@
   function setupEnterFlow() {
     const unit = $("part-unit");
     const thickness = $("part-thickness");
+    const preset = $("edge-preset");
     const length = $("part-length");
     const lengthEdges = $("edge-length-mode");
-    const lengthEdge1 = $("edge-length1");
-    const lengthEdge2 = $("edge-length2");
     const width = $("part-width");
     const widthEdges = $("edge-width-mode");
-    const widthEdge1 = $("edge-width1");
-    const widthEdge2 = $("edge-width2");
     const quantity = $("part-quantity");
     const flow = [
-      // یونیت و ضخامت معمولاً ثابت می‌مانند؛ مقادیر ابعادی هنگام ورود انتخاب می‌شوند.
+      // یونیت و ضخامت معمولاً ثابت می‌مانند؛ ابعاد و تعداد برای قطعه بعدی آماده جایگزینی‌اند.
       { field: unit, next: () => thickness, selectNext: false },
-      { field: thickness, next: () => length, selectNext: true },
+      { field: thickness, next: () => preset, selectNext: false },
+      { field: preset, next: () => length, selectNext: true },
       { field: length, next: () => lengthEdges, selectNext: false },
-      { field: lengthEdges, next: () => lengthEdges.value === "manual" ? lengthEdge1 : width, selectNext: false },
-      { field: lengthEdge1, next: () => $("edge-length-mode").value === "manual" ? lengthEdge2 : width, selectNext: false },
-      { field: lengthEdge2, next: () => width, selectNext: true },
+      { field: lengthEdges, next: () => width, selectNext: true },
       { field: width, next: () => widthEdges, selectNext: false },
-      { field: widthEdges, next: () => widthEdges.value === "manual" ? widthEdge1 : quantity, selectNext: false },
-      { field: widthEdge1, next: () => $("edge-width-mode").value === "manual" ? widthEdge2 : quantity, selectNext: false },
-      { field: widthEdge2, next: () => quantity, selectNext: true }
+      { field: widthEdges, next: () => quantity, selectNext: true }
     ];
     flow.forEach(({field,next,selectNext}) => field.addEventListener("keydown", event => {
       if (event.key !== "Enter") return;
