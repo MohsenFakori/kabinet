@@ -75,88 +75,89 @@
   const digits = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   const EDGE_KEYS = ["length1", "length2", "width1", "width2"];
   const EDGE_LABELS = { none: "بدون عملیات", band: "نوار", bevel: "فارسی" };
-  const PAIR_MODES = {
-    length: {
-      none: ["none", "none"], "both-band": ["band", "band"], "both-bevel": ["bevel", "bevel"],
-      "edge1-band": ["band", "none"], "edge2-band": ["none", "band"],
-      "edge1-bevel": ["bevel", "none"], "edge2-bevel": ["none", "bevel"]
-    },
-    width: {
-      none: ["none", "none"], "both-band": ["band", "band"], "both-bevel": ["bevel", "bevel"],
-      "edge1-band": ["band", "none"], "edge2-band": ["none", "band"],
-      "edge1-bevel": ["bevel", "none"], "edge2-bevel": ["none", "bevel"]
-    }
+  const PATTERN_VALUES = {
+    "——": ["none", "none"], "NN": ["band", "band"], "NF": ["band", "bevel"],
+    "FN": ["bevel", "band"], "FF": ["bevel", "bevel"], "N—": ["band", "none"],
+    "—N": ["none", "band"], "F—": ["bevel", "none"], "—F": ["none", "bevel"]
+  };
+  const PATTERN_CODES = {
+    none: "——", band: "N", bevel: "F"
+  };
+  const PRESETS = {
+    none: ["——", "——"],
+    "band-all": ["NN", "NN"],
+    "bevel-all": ["FF", "FF"],
+    "one-length-two-width": ["N—", "NN"],
+    "two-length-one-width": ["NN", "N—"],
+    "one-length-one-width": ["N—", "N—"],
+    "opposite-one-length-one-width": ["—N", "—N"],
+    "band-length-bevel-width": ["NN", "FF"],
+    "bevel-length-band-width": ["FF", "NN"]
   };
   const defaultEdges = () => ({ length1: "none", length2: "none", width1: "none", width2: "none" });
   function readEdges() {
     return Object.fromEntries(EDGE_KEYS.map(key => [key, $("edge-" + key).value]));
   }
-  function pairModeFromEdges(axis, edges) {
-    if (axis === "length" && edges.length1 === "band" && edges.length2 === "band" && edges.width1 === "band" && edges.width2 === "band") return "four-band";
-    if (axis === "length" && edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band") return "one-length-two-width-band";
+  function patternFromEdges(first, second) {
+    const code = value => value === "band" ? "N" : value === "bevel" ? "F" : "—";
+    return code(first) + code(second);
+  }
+  function writePattern(axis, pattern) {
     const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-    const pair = keys.map(key => edges[key]);
-    const match = Object.entries(PAIR_MODES[axis]).find(([, values]) => values[0] === pair[0] && values[1] === pair[1]);
-    return match ? match[0] : "manual";
+    const values = PATTERN_VALUES[pattern] || PATTERN_VALUES["——"];
+    keys.forEach((key, index) => $("edge-" + key).value = values[index]);
+    $("edge-" + axis + "-mode").value = pattern;
+  }
+  function matchingPreset(edges) {
+    const lengthPattern = patternFromEdges(edges.length1, edges.length2);
+    const widthPattern = patternFromEdges(edges.width1, edges.width2);
+    return Object.entries(PRESETS).find(([, patterns]) => patterns[0] === lengthPattern && patterns[1] === widthPattern)?.[0] || "custom";
   }
   function updateEdgeSummary(edges = readEdges()) {
-    const combined = Object.values(edges);
-    const manualActive = ["length", "width"].some(axis => $("edge-" + axis + "-mode").value === "manual");
-    const isFourBand = combined.every(value => value === "band");
-    const isOneLengthTwoWidth = edges.length1 === "band" && edges.length2 === "none" && edges.width1 === "band" && edges.width2 === "band";
-    $("edge-mode").textContent = manualActive ? "تنظیم دستی" : isFourBand ? "الگوی چهار لبه نوار" : isOneLengthTwoWidth ? "الگوی یک طول و دو عرض نوار" :
-      combined.every(value => value === "none") ? "بدون عملیات" : "ترکیب انتخابی";
+    const lengthPattern = patternFromEdges(edges.length1, edges.length2);
+    const widthPattern = patternFromEdges(edges.width1, edges.width2);
+    const preset = matchingPreset(edges);
+    const presetLabels = {
+      none: "بدون عملیات",
+      "band-all": "نوار چهارطرفه",
+      "bevel-all": "فارسی چهارطرفه",
+      "one-length-two-width": "یک طول و دو عرض نوار",
+      "two-length-one-width": "دو طول و یک عرض نوار",
+      "one-length-one-width": "یک طول و یک عرض نوار",
+      "opposite-one-length-one-width": "یک طول و یک عرض نوار (لبه دوم)",
+      "band-length-bevel-width": "طول نوار، عرض فارسی",
+      "bevel-length-band-width": "طول فارسی، عرض نوار"
+    };
+    $("edge-mode").textContent = preset === "custom"
+      ? "ترکیب انتخابی: طول " + lengthPattern + " · عرض " + widthPattern
+      : "الگو: " + presetLabels[preset] + " (" + lengthPattern + " / " + widthPattern + ")";
+    $("edge-preset").value = preset;
   }
-  function syncEdgeControls() {
-    const edges = readEdges();
-    ["length", "width"].forEach(axis => {
-      const modeSelect = $("edge-" + axis + "-mode");
-      // وقتی کاربر وارد تنظیم دستی شد، تا پایان ویرایش هر دو لبه همان حالت باز می‌ماند.
-      const mode = modeSelect.value === "manual" ? "manual" : pairModeFromEdges(axis, edges);
-      modeSelect.value = mode;
-      $("manual-" + axis + "-edges").classList.toggle("hidden", mode !== "manual");
-    });
-    updateEdgeSummary(edges);
-  }
-  function writeEdges(edges = {}) {
-    EDGE_KEYS.forEach(key => {
-      const value = ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none";
-      $("edge-" + key).value = value;
-    });
-    ["length", "width"].forEach(axis => {
-      $("edge-" + axis + "-mode").value = pairModeFromEdges(axis, readEdges());
-    });
-    syncEdgeControls();
-  }
-  function applyPairMode(axis, mode) {
-    const modeSelect = $("edge-" + axis + "-mode");
-    if (mode === "manual") {
-      modeSelect.value = "manual";
-      $("manual-" + axis + "-edges").classList.remove("hidden");
-      updateEdgeSummary();
-      return;
-    }
-    if (axis === "length" && mode === "four-band") {
-      EDGE_KEYS.forEach(key => $("edge-" + key).value = "band");
-    } else if (axis === "length" && mode === "one-length-two-width-band") {
-      $("edge-length1").value = "band";
-      $("edge-length2").value = "none";
-      $("edge-width1").value = "band";
-      $("edge-width2").value = "band";
-    } else if (PAIR_MODES[axis][mode]) {
-      const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-      PAIR_MODES[axis][mode].forEach((value, index) => $("edge-" + keys[index]).value = value);
-    }
-    modeSelect.value = mode;
-    syncEdgeControls();
+  function applyPreset(preset) {
+    if (!PRESETS[preset]) return;
+    writePattern("length", PRESETS[preset][0]);
+    writePattern("width", PRESETS[preset][1]);
+    updateEdgeSummary();
   }
   function setupEdgeControls() {
     ["length", "width"].forEach(axis => {
-      $("edge-" + axis + "-mode").addEventListener("change", event => applyPairMode(axis, event.target.value));
-      const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
-      keys.forEach(key => $("edge-" + key).addEventListener("change", syncEdgeControls));
+      $("edge-" + axis + "-mode").addEventListener("change", event => {
+        writePattern(axis, event.target.value);
+        updateEdgeSummary();
+      });
     });
+    $("edge-preset").addEventListener("change", event => applyPreset(event.target.value));
     writeEdges(defaultEdges());
+  }
+  function writeEdges(edges = {}) {
+    EDGE_KEYS.forEach(key => {
+      $("edge-" + key).value = ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none";
+    });
+    ["length", "width"].forEach(axis => {
+      const keys = axis === "length" ? ["length1", "length2"] : ["width1", "width2"];
+      $("edge-" + axis + "-mode").value = patternFromEdges(edges[keys[0]] || "none", edges[keys[1]] || "none");
+    });
+    updateEdgeSummary(readEdges());
   }
   function render() {
     tbody.replaceChildren();
@@ -276,6 +277,7 @@
       $("part-width").value = savedMeasurements.width;
     }
     writeEdges(savedEdges);
+    $("edge-preset").value = matchingPreset(savedEdges);
     $("form-title").textContent = "افزودن قطعه جدید";
     $("submit-btn").innerHTML = "<span>＋</span> افزودن به فهرست";
     $("cancel-edit").classList.add("hidden");
@@ -363,25 +365,17 @@
     const thickness = $("part-thickness");
     const length = $("part-length");
     const lengthEdges = $("edge-length-mode");
-    const lengthEdge1 = $("edge-length1");
-    const lengthEdge2 = $("edge-length2");
     const width = $("part-width");
     const widthEdges = $("edge-width-mode");
-    const widthEdge1 = $("edge-width1");
-    const widthEdge2 = $("edge-width2");
     const quantity = $("part-quantity");
     const flow = [
-      // یونیت و ضخامت معمولاً ثابت می‌مانند؛ مقادیر ابعادی هنگام ورود انتخاب می‌شوند.
+      // انتخاب الگوی کلی اختیاری است؛ Enter از ضخامت مستقیماً به طول می‌رود.
       { field: unit, next: () => thickness, selectNext: false },
       { field: thickness, next: () => length, selectNext: true },
       { field: length, next: () => lengthEdges, selectNext: false },
-      { field: lengthEdges, next: () => lengthEdges.value === "manual" ? lengthEdge1 : width, selectNext: false },
-      { field: lengthEdge1, next: () => $("edge-length-mode").value === "manual" ? lengthEdge2 : width, selectNext: false },
-      { field: lengthEdge2, next: () => width, selectNext: true },
+      { field: lengthEdges, next: () => width, selectNext: true },
       { field: width, next: () => widthEdges, selectNext: false },
-      { field: widthEdges, next: () => widthEdges.value === "manual" ? widthEdge1 : quantity, selectNext: false },
-      { field: widthEdge1, next: () => $("edge-width-mode").value === "manual" ? widthEdge2 : quantity, selectNext: false },
-      { field: widthEdge2, next: () => quantity, selectNext: true }
+      { field: widthEdges, next: () => quantity, selectNext: true }
     ];
     flow.forEach(({field,next,selectNext}) => field.addEventListener("keydown", event => {
       if (event.key !== "Enter") return;
