@@ -74,23 +74,11 @@
 
   const digits = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   const EDGE_KEYS = ["length1", "length2", "width1", "width2"];
-  const EDGE_LABELS = { none: "بدون عملیات", band: "نوار", bevel: "فارسی" };
   const PAIR_CODES = ["——", "NN", "NF", "FN", "FF", "N—", "—N", "F—", "—F"];
   const PAIR_VALUES = {
     "——": ["none", "none"], "NN": ["band", "band"], "NF": ["band", "bevel"],
     "FN": ["bevel", "band"], "FF": ["bevel", "bevel"], "N—": ["band", "none"],
     "—N": ["none", "band"], "F—": ["bevel", "none"], "—F": ["none", "bevel"]
-  };
-  const PRESETS = {
-    none: { length: "——", width: "——", label: "بدون عملیات" },
-    fourBand: { length: "NN", width: "NN", label: "نوار چهارطرفه" },
-    fourBevel: { length: "FF", width: "FF", label: "فارسی چهارطرفه" },
-    oneLengthTwoWidthBand: { length: "N—", width: "NN", label: "یک طول و دو عرض نوار" },
-    twoLengthOneWidthBand: { length: "NN", width: "N—", label: "دو طول و یک عرض نوار" },
-    oneLengthOneWidthBand: { length: "N—", width: "N—", label: "یک طول و یک عرض نوار" },
-    secondEdgeLengthWidthBand: { length: "—N", width: "—N", label: "یک طول و یک عرض نوار، لبه دوم" },
-    twoLengthBandTwoWidthBevel: { length: "NN", width: "FF", label: "دو طول نوار و دو عرض فارسی" },
-    twoLengthBevelTwoWidthBand: { length: "FF", width: "NN", label: "دو طول فارسی و دو عرض نوار" }
   };
   const defaultEdges = () => ({ length1: "none", length2: "none", width1: "none", width2: "none" });
   function pairCodeToValues(code) { return PAIR_VALUES[code] || PAIR_VALUES["——"]; }
@@ -103,16 +91,8 @@
     const match = Object.entries(PAIR_VALUES).find(([, values]) => values[0] === first && values[1] === second);
     return match ? match[0] : "——";
   }
-  function updateEdgeSummary(edges = readEdges()) {
-    const values = Object.values(edges);
-    const selectedPreset = Object.values(PRESETS).find(p => p.length === $("edge-length-mode").value && p.width === $("edge-width-mode").value);
-    $("edge-mode").textContent = selectedPreset ? selectedPreset.label :
-      values.every(value => value === "none") ? "بدون عملیات" : "ترکیب انتخابی";
-    const presetSelect = $("edge-preset");
-    if (presetSelect) {
-      const match = Object.entries(PRESETS).find(([, p]) => p.length === $("edge-length-mode").value && p.width === $("edge-width-mode").value);
-      presetSelect.value = match ? match[0] : "custom";
-    }
+  function updateEdgeSummary() {
+    $("edge-mode").textContent = "طول: " + $("edge-length-mode").value + " · عرض: " + $("edge-width-mode").value;
   }
   function writeEdges(edges = {}) {
     const clean = Object.fromEntries(EDGE_KEYS.map(key => [key, ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none"]));
@@ -120,19 +100,9 @@
     $("edge-width-mode").value = pairCodeFromEdges(clean.width1, clean.width2);
     updateEdgeSummary(clean);
   }
-  function applyPreset(presetKey) {
-    const preset = PRESETS[presetKey];
-    if (!preset) return;
-    $("edge-length-mode").value = preset.length;
-    $("edge-width-mode").value = preset.width;
-    updateEdgeSummary();
-  }
   function setupEdgeControls() {
     ["length", "width"].forEach(axis => {
       $("edge-" + axis + "-mode").addEventListener("change", updateEdgeSummary);
-    });
-    $("edge-preset").addEventListener("change", event => {
-      if (event.target.value !== "custom") applyPreset(event.target.value);
     });
     writeEdges(defaultEdges());
   }
@@ -159,7 +129,7 @@
       EDGE_KEYS.forEach(key => {
         const chip = document.createElement("span");
         chip.className = "edge-chip edge-" + edgeValues[key];
-        chip.textContent = (key.startsWith("length") ? "ط" : "ع") + (key.endsWith("1") ? "۱" : "۲") + " " + EDGE_LABELS[edgeValues[key]];
+        chip.textContent = (key.startsWith("length") ? "ط" : "ع") + (key.endsWith("1") ? "۱ " : "۲ ") + ({ none: "—", band: "N", bevel: "F" }[edgeValues[key]]);
         edgeCell.appendChild(chip);
       });
       tr.appendChild(edgeCell);
@@ -339,7 +309,6 @@
   function setupEnterFlow() {
     const unit = $("part-unit");
     const thickness = $("part-thickness");
-    const preset = $("edge-preset");
     const length = $("part-length");
     const lengthEdges = $("edge-length-mode");
     const width = $("part-width");
@@ -348,8 +317,7 @@
     const flow = [
       // یونیت و ضخامت معمولاً ثابت می‌مانند؛ ابعاد و تعداد برای قطعه بعدی آماده جایگزینی‌اند.
       { field: unit, next: () => thickness, selectNext: false },
-      { field: thickness, next: () => preset, selectNext: false },
-      { field: preset, next: () => length, selectNext: true },
+      { field: thickness, next: () => length, selectNext: true },
       { field: length, next: () => lengthEdges, selectNext: false },
       { field: lengthEdges, next: () => width, selectNext: true },
       { field: width, next: () => widthEdges, selectNext: false },
