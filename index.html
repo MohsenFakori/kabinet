@@ -35,7 +35,7 @@
     <section class="stats" aria-label="خلاصه فهرست">
       <article class="stat-card"><span class="stat-icon">▤</span><div><small>تعداد ردیف‌ها</small><strong id="row-count">۰</strong></div></article>
       <article class="stat-card"><span class="stat-icon">▦</span><div><small>تعداد کل قطعات</small><strong id="piece-count">۰</strong></div></article>
-      <article class="stat-card"><span class="stat-icon">↔</span><div><small>واحد اندازه‌گیری</small><strong>میلی‌متر</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">↔</span><div><small>واحد اندازه‌گیری</small><strong>سانتی‌متر</strong></div></article>
     </section>
 
     <section class="panel form-panel">
@@ -46,10 +46,10 @@
       <form id="part-form" novalidate>
         <input type="hidden" id="edit-id">
         <div class="form-grid">
-          <label class="field field-name"><span>نام یا کد قطعه <i>اختیاری</i></span><input id="part-name" type="text" maxlength="80" placeholder="مثلاً: بدنه کابینت زیر سینک"></label>
-          <label class="field"><span>طول <b>mm</b></span><input id="part-length" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مثلاً ۷۲۰" required></label>
-          <label class="field"><span>عرض <b>mm</b></span><input id="part-width" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="مثلاً ۵۶۰" required></label>
-          <label class="field"><span>ضخامت <b>mm</b></span><input id="part-thickness" type="number" min="1" max="1000" step="1" inputmode="numeric" value="16" required></label>
+          <label class="field field-unit"><span>یونیت <i>اختیاری</i></span><input id="part-unit" type="text" maxlength="80" placeholder="مثلاً: یونیت زمینی"></label>
+          <label class="field"><span>طول <b>cm</b></span><input id="part-length" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۷۲٫۵" required></label>
+          <label class="field"><span>عرض <b>cm</b></span><input id="part-width" type="number" min="0.1" max="10000" step="0.1" inputmode="decimal" placeholder="مثلاً ۵۶٫۰" required></label>
+          <label class="field"><span>ضخامت <b>cm</b></span><input id="part-thickness" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1.6" required></label>
           <label class="field"><span>تعداد</span><input id="part-quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="1" required></label>
         </div>
         <div class="form-footer">
@@ -71,7 +71,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th class="number-col">ردیف</th><th>نام / کد قطعه</th><th>طول</th><th>عرض</th><th>ضخامت</th><th>تعداد</th><th>عملیات</th></tr></thead>
+          <thead><tr><th class="number-col">ردیف</th><th>یونیت</th><th>طول (cm)</th><th>عرض (cm)</th><th>ضخامت (cm)</th><th>تعداد</th><th>عملیات</th></tr></thead>
           <tbody id="parts-body"></tbody>
         </table>
         <div class="empty-state" id="empty-state"><div class="empty-illustration">▤</div><strong>هنوز قطعه‌ای ثبت نشده است</strong><p>از فرم بالا اولین قطعه را به فهرست اضافه کن.</p></div>
