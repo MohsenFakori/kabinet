@@ -20,3 +20,31 @@
 .edge-status{font-size:10px;color:#77857b;margin:11px 0 0;padding:7px 10px;background:#f6f9f6;border-radius:8px;width:max-content;max-width:100%}
 .edge-flow-field .manual-edge-grid:not(.hidden){margin-top:1px}
 
+
+/* Modal part editor and interactive four-edge schematic */
+.edit-dialog{width:min(650px,calc(100% - 28px));max-height:min(92vh,850px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff;box-shadow:0 24px 80px #14271c35}
+.edit-dialog::backdrop{background:#17251f80;backdrop-filter:blur(3px)}
+.edit-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.edit-dialog-head h2{font-size:19px;margin:5px 0}.edit-dialog-head p{font-size:11px;color:#8b978e;margin:0}
+.edit-close{width:34px;height:34px;border:0;border-radius:10px;background:#f1f5f1;color:#59675e;font-size:23px;cursor:pointer}
+.edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.edit-fields .field input{width:100%;height:43px;border:1px solid #dfe8e1;border-radius:10px;padding:0 11px;font:inherit;color:#34443a;background:#fff}
+.edit-fields .field input:focus{outline:0;border-color:#65a77d;box-shadow:0 0 0 3px #4c9a6920}
+.edge-schematic-section{margin-top:22px;padding:16px;border:1px solid #e6ece7;border-radius:15px;background:#fbfcfb}
+.edge-schematic{position:relative;width:min(100%,390px);height:240px;margin:18px auto 10px}
+.schematic-board{position:absolute;inset:48px 65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #d9e2da;border-radius:10px;background:linear-gradient(145deg,#f3f6f1,#e8eee8);color:#627267}
+.schematic-board span{font-size:14px;font-weight:700}.schematic-board small{font-size:10px;color:#8a978d}
+.schematic-edge{position:absolute;display:grid;place-items:center;border:2px solid #cbd5cd;border-radius:8px;background:#edf1ed;color:#6e7b71;font:700 14px Vazirmatn,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.schematic-edge:hover{transform:scale(1.035)}
+.schematic-edge.edge-none{background:#edf1ed;border-color:#cbd5cd;color:#718075}
+.schematic-edge.edge-band{background:#dff1e4;border-color:#4b9b66;color:#246b40}
+.schematic-edge.edge-bevel{background:#fff0d9;border-color:#d89a43;color:#9a5c12}
+.edge-top,.edge-bottom{left:65px;right:65px;height:38px}
+.edge-top{top:0}.edge-bottom{bottom:0}
+.edge-left,.edge-right{top:48px;bottom:48px;width:42px}
+.edge-left{left:0}.edge-right{right:0}
+.edge-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:10px;color:#68766c}
+.edge-legend span{display:flex;align-items:center;gap:6px}.edge-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend-band{background:#4b9b66}.legend-bevel{background:#d89a43}.legend-none{background:#cbd5cd}
+.edit-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+@media(max-width:520px){.edit-dialog{padding:17px 13px}.edit-fields{gap:10px}.edge-schematic-section{padding:12px 8px}.edge-schematic{height:205px}.schematic-board{inset:43px 54px}.edge-top,.edge-bottom{left:54px;right:54px;height:34px}.edge-left,.edge-right{top:43px;bottom:43px;width:36px}.edge-legend{gap:10px;font-size:9px}}
