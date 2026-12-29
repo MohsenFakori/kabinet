@@ -318,18 +318,27 @@
 
     const marks = document.createElement("span");
     marks.className = "print-marks";
-    [firstEdge, secondEdge].forEach(edge => {
-      if (edge === "band") {
-        const line = document.createElement("span");
-        line.className = "print-band-line";
-        marks.appendChild(line);
-      } else if (edge === "bevel") {
-        const bevel = document.createElement("span");
-        bevel.className = "print-bevel-mark";
-        bevel.textContent = "F";
-        marks.appendChild(bevel);
-      }
-    });
+    const edges = [firstEdge, secondEdge];
+    const bevelCount = edges.filter(edge => edge === "bevel").length;
+    if (bevelCount === 2) {
+      const bevelPair = document.createElement("span");
+      bevelPair.className = "print-bevel-pair";
+      bevelPair.textContent = "FF";
+      marks.appendChild(bevelPair);
+    } else {
+      edges.forEach(edge => {
+        if (edge === "band") {
+          const line = document.createElement("span");
+          line.className = "print-band-line";
+          marks.appendChild(line);
+        } else if (edge === "bevel") {
+          const bevel = document.createElement("span");
+          bevel.className = "print-bevel-mark";
+          bevel.textContent = "F";
+          marks.appendChild(bevel);
+        }
+      });
+    }
     if (marks.childElementCount) dimension.appendChild(marks);
     return dimension;
   }
@@ -382,35 +391,45 @@
     list.className = "print-parts-grid";
     list.setAttribute("aria-label", "قطعات سفارش");
 
-    const columnSize = Math.ceil(parts.length / 3);
-    for (let columnIndex = 0; columnIndex < 3; columnIndex++) {
-      const column = document.createElement("div");
-      column.className = "print-column";
-      const columnParts = parts.slice(columnIndex * columnSize, (columnIndex + 1) * columnSize);
-      columnParts.forEach((part, localIndex) => {
-        const index = columnIndex * columnSize + localIndex;
-        const edges = { ...defaultEdges(), ...(part.edges || {}) };
-        const item = document.createElement("article");
-        item.className = "print-item";
-        item.dir = "ltr";
+    const pageSize = 60;
+    const columnSize = 20;
+    for (let pageStart = 0; pageStart < parts.length; pageStart += pageSize) {
+      const pageGroup = document.createElement("section");
+      pageGroup.className = "print-page-group";
+      const pageGrid = document.createElement("div");
+      pageGrid.className = "print-parts-grid";
+      for (let columnIndex = 0; columnIndex < 3; columnIndex++) {
+        const column = document.createElement("div");
+        column.className = "print-column";
+        const startIndex = pageStart + columnIndex * columnSize;
+        const columnParts = parts.slice(startIndex, startIndex + columnSize);
+        columnParts.forEach((part, localIndex) => {
+          const index = startIndex + localIndex;
+          const edges = { ...defaultEdges(), ...(part.edges || {}) };
+          const item = document.createElement("article");
+          item.className = "print-item";
+          item.dir = "ltr";
 
-        const number = document.createElement("span");
-        number.className = "print-index";
-        number.textContent = String(index + 1) + ".";
+          const number = document.createElement("span");
+          number.className = "print-index";
+          number.textContent = String(index + 1) + ".";
 
-        const line = document.createElement("div");
-        line.className = "print-line";
-        line.append(
-          buildPrintDimension(part.length, edges.length1, edges.length2),
-          Object.assign(document.createElement("span"), { className: "print-operator", textContent: "*" }),
-          buildPrintDimension(part.width, edges.width1, edges.width2),
-          Object.assign(document.createElement("span"), { className: "print-operator", textContent: "=" }),
-          Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
-        );
-        item.append(number, line);
-        column.appendChild(item);
-      });
-      list.appendChild(column);
+          const line = document.createElement("div");
+          line.className = "print-line";
+          line.append(
+            buildPrintDimension(part.length, edges.length1, edges.length2),
+            Object.assign(document.createElement("span"), { className: "print-operator", textContent: "*" }),
+            buildPrintDimension(part.width, edges.width1, edges.width2),
+            Object.assign(document.createElement("span"), { className: "print-operator", textContent: "=" }),
+            Object.assign(document.createElement("span"), { className: "print-quantity", textContent: printNumber(part.quantity) })
+          );
+          item.append(number, line);
+          column.appendChild(item);
+        });
+        pageGrid.appendChild(column);
+      }
+      pageGroup.appendChild(pageGrid);
+      list.appendChild(pageGroup);
     }
     report.appendChild(list);
     return true;
