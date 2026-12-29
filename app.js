@@ -73,6 +73,43 @@
   }
 
   const digits = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
+  const EDGE_KEYS = ["length1", "length2", "width1", "width2"];
+  const EDGE_LABELS = { none: "بدون عملیات", band: "نوار", bevel: "فارسی" };
+  const EDGE_PRESETS = {
+    "all-band": { length1: "band", length2: "band", width1: "band", width2: "band" },
+    "all-bevel": { length1: "bevel", length2: "bevel", width1: "bevel", width2: "bevel" },
+    "all-none": { length1: "none", length2: "none", width1: "none", width2: "none" },
+    "length-band": { length1: "band", length2: "band", width1: "none", width2: "none" },
+    "length-bevel": { length1: "bevel", length2: "bevel", width1: "none", width2: "none" }
+  };
+  const defaultEdges = () => ({ length1: "none", length2: "none", width1: "none", width2: "none" });
+  function readEdges() {
+    return Object.fromEntries(EDGE_KEYS.map(key => [key, $("edge-" + key).value]));
+  }
+  function writeEdges(edges = {}) {
+    EDGE_KEYS.forEach(key => {
+      const value = ["none", "band", "bevel"].includes(edges[key]) ? edges[key] : "none";
+      $("edge-" + key).value = value;
+    });
+    syncEdgePreset();
+  }
+  function syncEdgePreset() {
+    const current = readEdges();
+    const matching = Object.entries(EDGE_PRESETS).find(([, preset]) => EDGE_KEYS.every(key => current[key] === preset[key]));
+    document.querySelectorAll("[data-edge-preset]").forEach(button => {
+      const active = matching?.[0] === button.dataset.edgePreset;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    $("edge-mode").textContent = matching ? "الگوی آماده" : "تنظیم دستی";
+  }
+  function setupEdgeControls() {
+    document.querySelectorAll("[data-edge-preset]").forEach(button => {
+      button.addEventListener("click", () => writeEdges(EDGE_PRESETS[button.dataset.edgePreset]));
+    });
+    EDGE_KEYS.forEach(key => $("edge-" + key).addEventListener("change", syncEdgePreset));
+    writeEdges(defaultEdges());
+  }
   function render() {
     tbody.replaceChildren();
     emptyState.classList.toggle("hidden", parts.length !== 0);
@@ -90,6 +127,16 @@
         if (i >= 2) td.classList.add("unit-value");
         tr.appendChild(td);
       });
+      const edgeCell = document.createElement("td");
+      edgeCell.className = "edge-summary";
+      const edgeValues = { ...defaultEdges(), ...(part.edges || {}) };
+      EDGE_KEYS.forEach(key => {
+        const chip = document.createElement("span");
+        chip.className = "edge-chip edge-" + edgeValues[key];
+        chip.textContent = (key.startsWith("length") ? "ط" : "ع") + (key.endsWith("1") ? "۱" : "۲") + " " + EDGE_LABELS[edgeValues[key]];
+        edgeCell.appendChild(chip);
+      });
+      tr.appendChild(edgeCell);
       const actions = document.createElement("td");
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
@@ -127,6 +174,7 @@
     }
     values.quantity = quantity;
     values.unit = $("part-unit").value.trim();
+    values.edges = readEdges();
     return values;
   }
 
@@ -152,6 +200,7 @@
     $("edit-id").value = part.id;
     $("part-unit").value = part.unit || part.name || "";
     ["length","width","thickness","quantity"].forEach(key => $("part-" + key).value = part[key]);
+    writeEdges(part.edges || defaultEdges());
     $("form-title").textContent = "ویرایش قطعه";
     $("submit-btn").innerHTML = "<span>✓</span> ذخیره تغییرات";
     $("cancel-edit").classList.remove("hidden");
@@ -168,6 +217,7 @@
       width: $("part-width").value,
       quantity: $("part-quantity").value
     } : null;
+    const savedEdges = preserveMeasurements ? readEdges() : defaultEdges();
     form.reset();
     $("part-unit").value = savedUnit;
     $("edit-id").value = "";
@@ -177,6 +227,7 @@
       $("part-length").value = savedMeasurements.length;
       $("part-width").value = savedMeasurements.width;
     }
+    writeEdges(savedEdges);
     $("form-title").textContent = "افزودن قطعه جدید";
     $("submit-btn").innerHTML = "<span>＋</span> افزودن به فهرست";
     $("cancel-edit").classList.add("hidden");
@@ -245,7 +296,9 @@
         const quantity = Number(p.quantity);
         if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000) throw new Error("تعداد ردیف " + (i + 1) + " معتبر نیست.");
         numeric.quantity = quantity;
-        return {id: crypto.randomUUID(), unit: typeof p.unit === "string" ? p.unit.slice(0,80) : (typeof p.name === "string" ? p.name.slice(0,80) : ""), ...numeric, createdAt: Number.isFinite(p.createdAt) ? p.createdAt : Date.now(), updatedAt: Date.now()};
+        const edges = {};
+        EDGE_KEYS.forEach(key => edges[key] = ["none", "band", "bevel"].includes(p.edges?.[key]) ? p.edges[key] : "none");
+        return {id: crypto.randomUUID(), unit: typeof p.unit === "string" ? p.unit.slice(0,80) : (typeof p.name === "string" ? p.name.slice(0,80) : ""), ...numeric, edges, createdAt: Number.isFinite(p.createdAt) ? p.createdAt : Date.now(), updatedAt: Date.now()};
       });
       confirmAction("بارگذاری فهرست", parts.length ? "فهرست فعلی با " + digits(clean.length) + " ردیف فایل جایگزین می‌شود. ادامه می‌دهی؟" : digits(clean.length) + " ردیف به فهرست اضافه می‌شود. ادامه می‌دهی؟", async () => {
         await storeTransaction("readwrite", store => {
@@ -284,7 +337,7 @@
   }
 
   async function init() {
-    try { db = await openDatabase(); await loadParts(); setupEnterFlow(); $("part-length").focus(); $("part-length").select(); }
+    try { db = await openDatabase(); await loadParts(); setupEdgeControls(); setupEnterFlow(); $("part-length").focus(); $("part-length").select(); }
     catch (error) {
       document.querySelectorAll("button,input").forEach(el => el.disabled = true);
       notify(error.message || "ذخیره‌سازی در این مرورگر در دسترس نیست.");
