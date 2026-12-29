@@ -139,7 +139,7 @@
       const part = { id: editingId || crypto.randomUUID(), ...data, createdAt: previous?.createdAt || Date.now(), updatedAt: Date.now() };
       await storeTransaction("readwrite", store => store.put(part));
       await loadParts();
-      resetForm(true);
+      resetForm(true, true);
       $("part-length").focus();
       $("part-length").select();
       notify(editingId ? "تغییرات قطعه ذخیره شد." : "قطعه به فهرست اضافه شد.");
@@ -161,13 +161,22 @@
     $("part-form").scrollIntoView({behavior:"smooth",block:"center"});
   }
 
-  function resetForm(preserveUnit = false) {
+  function resetForm(preserveUnit = false, preserveMeasurements = false) {
     const savedUnit = preserveUnit ? $("part-unit").value : "";
+    const savedMeasurements = preserveMeasurements ? {
+      length: $("part-length").value,
+      width: $("part-width").value,
+      quantity: $("part-quantity").value
+    } : null;
     form.reset();
     $("part-unit").value = savedUnit;
     $("edit-id").value = "";
     $("part-thickness").value = "1.6";
-    $("part-quantity").value = "1";
+    $("part-quantity").value = savedMeasurements?.quantity || "1";
+    if (savedMeasurements) {
+      $("part-length").value = savedMeasurements.length;
+      $("part-width").value = savedMeasurements.width;
+    }
     $("form-title").textContent = "افزودن قطعه جدید";
     $("submit-btn").innerHTML = "<span>＋</span> افزودن به فهرست";
     $("cancel-edit").classList.add("hidden");
